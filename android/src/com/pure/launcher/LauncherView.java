@@ -365,7 +365,8 @@ public class LauncherView extends View {
     private long lastFrameTickMs = 0L;
     private int slowFrameStreak = 0;
     private Bitmap bgStaticCache = null;
-    private Bitmap waveStripBmp = null;       // 预渲染无缝水平循环柔光丝绸带 (零 SW Path Mask 硬件直贴！)
+    private Bitmap waveLayerA = null;         // 远景舒朗轻纱 + 独立细光丝 (960x240)
+    private Bitmap waveLayerB = null;         // 近景飘逸单波高光丝 (960x240，与 A 反向视差零粘连)
     private int lastStaticW = 0, lastStaticH = 0, lastStaticTheme = -1;
     // 极速低开销 AGSL 着色器：用有理衰减替代昂贵 exp()，在 Mali-G57 等入门 GPU 上提速 5 倍
     private static final String AGSL_STAR_WAVE =
@@ -1252,9 +1253,11 @@ public class LauncherView extends View {
             return;
         }
 
-        // 预渲染静态深空底图 (480p) + 无缝循环丝绸光河纹理 (512x160)：
-        // 彻底消灭 Skia 每帧 SW Path Mask CPU 光栅化与纹理上传，单核 Mali / 展锐 / 全志 / 老机全部飙满 60 FPS！
-        if (bgStaticCache == null || bgStaticCache.isRecycled() || waveStripBmp == null || waveStripBmp.isRecycled()
+        // 预渲染静态深空底图 (480p) + 双层独立高分无缝丝绸光丝纹理 (960x240)：
+        // 彻底告别粗面条粘连，疏朗飘逸且保持零 SW Path Mask 满帧 60 FPS！
+        if (bgStaticCache == null || bgStaticCache.isRecycled()
+                || waveLayerA == null || waveLayerA.isRecycled()
+                || waveLayerB == null || waveLayerB.isRecycled()
                 || lastStaticTheme != themeIndex || lastStaticW != w || lastStaticH != h) {
             rebuildWallpaperTextures(w, h);
         }
@@ -1301,28 +1304,29 @@ public class LauncherView extends View {
 
         float t = dynamicWallpaper ? (((nowMs - animStartMs) * 0.00088f) % 628.3185f) : 1.4f;
 
-        // 2. 双层无缝水平视差流动丝绸光河 (纯 GPU drawBitmap，0 次 SW Path Mask！)
-        if (waveStripBmp != null && !waveStripBmp.isRecycled()) {
-            int bw = waveStripBmp.getWidth(), bh = waveStripBmp.getHeight();
+        // 2. 双层独立反向视差丝绸流光 (各自独立轻纱 + 纤细单边高光丝，疏朗飘逸绝不粘连！)
+        if (waveLayerA != null && !waveLayerA.isRecycled() && waveLayerB != null && !waveLayerB.isRecycled()) {
+            int bw = waveLayerA.getWidth(), bh = waveLayerA.getHeight();
             srcRect.set(0, 0, bw, bh);
-            float stripH = h * 0.44f;
-            float baseTop = h * 0.48f;
-            // 后层慢速柔光带
-            float off1 = ((t * 0.055f) % 1.0f) * w;
-            wallPaint.setAlpha(185);
-            tmpRect.set(-off1, baseTop, w - off1, baseTop + stripH);
-            canvas.drawBitmap(waveStripBmp, srcRect, tmpRect, wallPaint);
-            tmpRect.set(w - off1, baseTop, w * 2f - off1, baseTop + stripH);
-            canvas.drawBitmap(waveStripBmp, srcRect, tmpRect, wallPaint);
+            float stripH = h * 0.46f;
+            float baseTop = h * 0.46f;
 
-            // 前层反向交错流光带 (营造 PSP/PS5 丝绸交织立体感，耗时 < 0.4ms)
-            float off2 = ((t * 0.092f + 0.37f) % 1.0f) * w;
-            float top2 = baseTop + h * 0.045f;
-            wallPaint.setAlpha(145);
-            tmpRect.set(-off2, top2, w - off2, top2 + stripH * 0.92f);
-            canvas.drawBitmap(waveStripBmp, srcRect, tmpRect, wallPaint);
-            tmpRect.set(w - off2, top2, w * 2f - off2, top2 + stripH * 0.92f);
-            canvas.drawBitmap(waveStripBmp, srcRect, tmpRect, wallPaint);
+            // 远景层 A: 缓慢向左飘逸
+            float offA = ((t * 0.042f) % 1.0f) * w;
+            wallPaint.setAlpha(215);
+            tmpRect.set(-offA, baseTop, w - offA, baseTop + stripH);
+            canvas.drawBitmap(waveLayerA, srcRect, tmpRect, wallPaint);
+            tmpRect.set(w - offA, baseTop, w * 2f - offA, baseTop + stripH);
+            canvas.drawBitmap(waveLayerA, srcRect, tmpRect, wallPaint);
+
+            // 近景层 B: 反向缓慢向右轻盈交错，垂直错开留出通透空气感
+            float offB = ((1.0f - (t * 0.068f % 1.0f)) % 1.0f) * w;
+            float topB = baseTop + h * 0.055f;
+            wallPaint.setAlpha(205);
+            tmpRect.set(-offB, topB, w - offB, topB + stripH * 0.94f);
+            canvas.drawBitmap(waveLayerB, srcRect, tmpRect, wallPaint);
+            tmpRect.set(w - offB, topB, w * 2f - offB, topB + stripH * 0.94f);
+            canvas.drawBitmap(waveLayerB, srcRect, tmpRect, wallPaint);
             wallPaint.setAlpha(255);
         }
 
@@ -1364,59 +1368,73 @@ public class LauncherView extends View {
                     new float[]{0f, 0.42f, 1f}, Shader.TileMode.CLAMP));
             bc.drawRect(0, 0, cw, ch, bp);
 
-            // 预渲染 512x160 无缝水平周期 (2*PI) 丝绸光河纹理 (只算这一次！)
-            int sw = 512, sh = 160;
-            if (waveStripBmp != null && !waveStripBmp.isRecycled()) waveStripBmp.recycle();
-            waveStripBmp = Bitmap.createBitmap(sw, sh, Bitmap.Config.ARGB_8888);
-            Canvas wc = new Canvas(waveStripBmp);
-            Paint wp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
-            LinearGradient rGrad = new LinearGradient(0, 0, 0, sh,
-                    new int[]{0x00000000, (0x36 << 24) | glowRgb, (0x54 << 24) | glowBright, (0x22 << 24) | glowRgb, 0x00000000},
-                    new float[]{0f, 0.25f, 0.52f, 0.80f, 1f}, Shader.TileMode.CLAMP);
+            // 预渲染两张独立 960x240 高清无缝周期 (2*PI) 丝绸光丝纹理：
+            // 仅勾勒单边主曲线 + 极轻柔极光薄纱，彻底杜绝闭环双粗线粘成一坨！
+            int sw = 960, sh = 240;
+            if (waveLayerA != null && !waveLayerA.isRecycled()) waveLayerA.recycle();
+            if (waveLayerB != null && !waveLayerB.isRecycled()) waveLayerB.recycle();
+            waveLayerA = Bitmap.createBitmap(sw, sh, Bitmap.Config.ARGB_8888);
+            waveLayerB = Bitmap.createBitmap(sw, sh, Bitmap.Config.ARGB_8888);
 
-            Path rp = new Path();
-            int steps = 64;
-            for (int r = 0; r < 3; r++) {
-                float yBase = sh * (0.42f + r * 0.13f);
-                float amp1 = sh * (0.14f + r * 0.02f);
-                float amp2 = sh * 0.055f;
-                float thick = 16f + r * 6f;
-                float ph = r * 2.094f;
-                rp.reset();
-                for (int i = 0; i <= steps; i++) {
-                    float u = (float) i / steps;
-                    float x = u * sw;
-                    // 严格 2*PI 整数倍周期，保证首尾 100% 无缝衔接！
-                    float y = yBase + (float) Math.sin(u * 6.283185f + ph) * amp1
-                            + (float) Math.cos(u * 12.56637f - ph) * amp2;
-                    if (i == 0) rp.moveTo(x, y); else rp.lineTo(x, y);
-                }
-                for (int i = steps; i >= 0; i--) {
-                    float u = (float) i / steps;
-                    float x = u * sw;
-                    float y = yBase + (float) Math.sin(u * 6.283185f + ph) * amp1
-                            + (float) Math.cos(u * 12.56637f - ph) * amp2;
-                    float tw = 0.35f + 0.65f * (float) Math.abs(Math.sin(u * 6.283185f + ph * 0.7f));
-                    rp.lineTo(x, y + thick * tw);
-                }
-                rp.close();
-                wp.setStyle(Paint.Style.FILL);
-                wp.setShader(rGrad);
-                wp.setAlpha(72 + r * 18);
-                wc.drawPath(rp, wp);
+            // 层 A: 远景两条疏朗错开的轻纱与细丝
+            drawElegantWaveRibbon(new Canvas(waveLayerA), sw, sh, sh * 0.34f, sh * 0.13f, sh * 0.035f, 0.0f, 34f, 0x26, 0x88, 1.15f);
+            drawElegantWaveRibbon(new Canvas(waveLayerA), sw, sh, sh * 0.64f, sh * 0.11f, sh * 0.030f, 2.35f, 28f, 0x1E, 0x62, 0.95f);
 
-                // 高光细丝
-                wp.setShader(null);
-                wp.setStyle(Paint.Style.STROKE);
-                wp.setStrokeWidth(r == 1 ? 2.2f : 1.3f);
-                wp.setColor(r == 1 ? ((0xCC << 24) | glowBright) : ((0x70 << 24) | glowRgb));
-                wc.drawPath(rp, wp);
-            }
+            // 层 B: 近景单条飘逸大弧度高光主丝，通透呼吸不粘连
+            drawElegantWaveRibbon(new Canvas(waveLayerB), sw, sh, sh * 0.50f, sh * 0.15f, sh * 0.040f, 4.15f, 40f, 0x2C, 0xB8, 1.35f);
+
             lastStaticW = w; lastStaticH = h; lastStaticTheme = themeIndex;
         } catch (Throwable ignored) {
             bgStaticCache = null;
-            waveStripBmp = null;
+            waveLayerA = null;
+            waveLayerB = null;
         }
+    }
+
+    /** 绘制单根优雅丝绸流光：柔光羽化薄纱 + 仅顶部单根纤细高光曲线，零粗边粘连 */
+    private void drawElegantWaveRibbon(Canvas c, int sw, int sh, float yBase, float amp1, float amp2,
+                                       float phase, float veilDepth, int veilAlpha, int lineAlpha, float strokePx) {
+        Paint wp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+        Path topCurve = new Path();
+        Path veil = new Path();
+        int steps = 96;
+        for (int i = 0; i <= steps; i++) {
+            float u = (float) i / steps;
+            float x = u * sw;
+            float y = yBase + (float) Math.sin(u * 6.283185f + phase) * amp1
+                    + (float) Math.cos(u * 12.56637f - phase * 0.8f) * amp2;
+            if (i == 0) { topCurve.moveTo(x, y); veil.moveTo(x, y); }
+            else { topCurve.lineTo(x, y); veil.lineTo(x, y); }
+        }
+        for (int i = steps; i >= 0; i--) {
+            float u = (float) i / steps;
+            float x = u * sw;
+            float y = yBase + (float) Math.sin(u * 6.283185f + phase) * amp1
+                    + (float) Math.cos(u * 12.56637f - phase * 0.8f) * amp2;
+            float taper = 0.30f + 0.70f * (float) Math.abs(Math.sin(u * 3.14159f + phase * 0.5f));
+            veil.lineTo(x, y + veilDepth * taper);
+        }
+        veil.close();
+
+        // 1. 极轻柔极光薄纱 (绝不发白发糊)
+        wp.setStyle(Paint.Style.FILL);
+        wp.setShader(new LinearGradient(0, yBase - amp1, 0, yBase + amp1 + veilDepth,
+                new int[]{0x00000000, (veilAlpha << 24) | glowRgb, 0x00000000},
+                new float[]{0f, 0.38f, 1f}, Shader.TileMode.CLAMP));
+        c.drawPath(veil, wp);
+
+        // 2. 柔光外晕 (仅沿主曲线单线轻扫)
+        wp.setShader(null);
+        wp.setStyle(Paint.Style.STROKE);
+        wp.setStrokeCap(Paint.Cap.ROUND);
+        wp.setStrokeWidth(strokePx * 4.2f);
+        wp.setColor(((veilAlpha / 2) << 24) | glowRgb);
+        c.drawPath(topCurve, wp);
+
+        // 3. 晶莹纤细主光丝 (单根清晰锐利，绝不双边粗线粘连)
+        wp.setStrokeWidth(strokePx);
+        wp.setColor((lineAlpha << 24) | glowBright);
+        c.drawPath(topCurve, wp);
     }
 
     @SuppressWarnings("NewApi")
