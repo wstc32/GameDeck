@@ -365,47 +365,54 @@ public class LauncherView extends View {
             "uniform float3 uGlow;\n" +
             "uniform float3 uGlowBright;\n" +
             "float hash21(float2 p) {\n" +
-            "  p = fract(p * float2(123.34, 456.21));\n" +
-            "  p += dot(p, p + 45.32);\n" +
-            "  return fract(p.x * p.y);\n" +
+            "  p = fract(p * float2(0.1031, 0.1030));\n" +
+            "  p += dot(p, p.yx + 33.33);\n" +
+            "  return fract((p.x + p.y) * p.x);\n" +
+            "}\n" +
+            "float ign(float2 xy) {\n" +
+            "  return fract(52.9829189 * fract(dot(xy, float2(0.06711056, 0.00583715))));\n" +
             "}\n" +
             "half4 main(float2 fragCoord) {\n" +
             "  float2 uv = fragCoord / uRes;\n" +
-            "  // 进抽屉景深拉近 + 曲度抬升\n" +
+            "  float aspect = uRes.x / max(uRes.y, 1.0);\n" +
             "  float zoom = 1.0 + 0.14 * uDepth;\n" +
             "  float2 p = (uv - float2(0.5, 0.56)) / zoom + float2(0.5, 0.56 + 0.10 * uDepth);\n" +
-            "  // 1. 深邃夜空渐变 + 左上/地平线双光源\n" +
-            "  float3 col = mix(uBgDark, uBgMid, smoothstep(0.0, 0.72, p.y) * (1.0 - smoothstep(0.76, 1.05, p.y)));\n" +
+            "  // 1. 电影级平滑深空渐变 + 柔和环境光\n" +
+            "  float gradY = smoothstep(0.0, 0.72, p.y) * (1.0 - smoothstep(0.76, 1.05, p.y));\n" +
+            "  float3 col = mix(uBgDark, uBgMid, gradY);\n" +
             "  float tl = exp(-length((uv - float2(0.14, 0.14)) * float2(1.4, 1.8)) * 2.1);\n" +
-            "  col += uGlow * (tl * 0.24);\n" +
+            "  col += uGlow * (tl * 0.22);\n" +
             "  float hz = exp(-length((p - float2(0.5, 0.74)) * float2(1.1, 2.8)) * 2.6);\n" +
-            "  col += uGlow * (hz * 0.36);\n" +
-            "  // 2. 多层细腻流动光丝与柔光薄纱 (纯 GPU 像素级抗锯齿)\n" +
+            "  col += uGlow * (hz * 0.32);\n" +
+            "  // 2. 抗锯齿平滑丝绸光河 (消除大屏高频波纹与摩尔纹)\n" +
             "  float arch = -sin(clamp(p.x, 0.0, 1.0) * 3.14159) * 0.09 * uDepth;\n" +
-            "  float boost = 1.0 + 0.5 * uDepth;\n" +
+            "  float boost = 1.0 + 0.48 * uDepth;\n" +
+            "  float pxScale = clamp(720.0 / max(uRes.y, 360.0), 0.45, 1.25);\n" +
             "  for (int i = 0; i < 6; i++) {\n" +
             "    float fi = float(i);\n" +
             "    float y0 = 0.65 + fi * 0.036 + arch;\n" +
-            "    float wv = sin(p.x * (4.6 + fi * 0.45) + uTime * (0.65 + fi * 0.11) + fi * 1.1) * (0.038 * boost)\n" +
-            "             + cos(p.x * 8.8 - uTime * (0.45 + fi * 0.07) + fi * 1.7) * (0.014 * boost);\n" +
+            "    float wv = sin(p.x * (4.4 + fi * 0.42) + uTime * (0.62 + fi * 0.10) + fi * 1.1) * (0.036 * boost)\n" +
+            "             + cos(p.x * 8.2 - uTime * (0.42 + fi * 0.06) + fi * 1.7) * (0.013 * boost);\n" +
             "    float d = abs(p.y - (y0 + wv));\n" +
-            "    float ribbon = exp(-d * 24.0) * 0.11;\n" +
-            "    float core = exp(-d * 260.0) * (0.42 + 0.15 * sin(p.x * 6.0 + uTime + fi));\n" +
+            "    float ribbon = exp(-d * 22.0) * 0.105;\n" +
+            "    float core = exp(-d * (145.0 * pxScale)) * (0.36 + 0.12 * sin(p.x * 5.5 + uTime + fi));\n" +
             "    col += uGlow * ribbon + mix(uGlow, uGlowBright, 0.68) * core;\n" +
             "  }\n" +
-            "  // 3. 细腻如星辰的微粒 (纯程序化 GPU 噪点网格，绝无大圆饼)\n" +
-            "  float2 grid = float2(p.x * 26.0 + uTime * 0.45, p.y * 14.0);\n" +
-            "  float2 id = floor(grid);\n" +
-            "  float2 gv = fract(grid) - 0.5;\n" +
+            "  // 3. 等比例零截断细腻星辰 (严格边界归零，杜绝大屏方形暗块与闪烁噪点)\n" +
+            "  float2 starUv = float2(p.x * 13.0 * aspect + uTime * 0.35, p.y * 13.0);\n" +
+            "  float2 id = floor(starUv);\n" +
+            "  float2 gv = fract(starUv) - 0.5;\n" +
             "  float rnd = hash21(id);\n" +
-            "  if (rnd > 0.72) {\n" +
-            "    float2 offs = float2(fract(rnd * 17.3) - 0.5, fract(rnd * 31.7) - 0.5) * 0.65;\n" +
+            "  if (rnd > 0.75) {\n" +
+            "    float2 offs = float2(fract(rnd * 17.3) - 0.5, fract(rnd * 31.7) - 0.5) * 0.36;\n" +
             "    float dist = length(gv - offs);\n" +
-            "    float tw = 0.45 + 0.55 * sin(uTime * 2.4 + rnd * 25.0);\n" +
-            "    float star = smoothstep(0.09, 0.0, dist) * tw;\n" +
-            "    float halo = exp(-dist * 14.0) * 0.18 * tw;\n" +
-            "    col += mix(uGlowBright, float3(1.0), 0.7) * (star + halo);\n" +
+            "    float tw = 0.50 + 0.50 * sin(uTime * 2.2 + rnd * 25.0);\n" +
+            "    float star = smoothstep(0.075, 0.0, dist) * tw;\n" +
+            "    float halo = smoothstep(0.30, 0.0, dist) * smoothstep(0.30, 0.0, dist) * 0.22 * tw;\n" +
+            "    col += mix(uGlowBright, float3(1.0), 0.72) * (star + halo);\n" +
             "  }\n" +
+            "  // 4. Interleaved Gradient Noise 抖动去 8-bit 暗部色带/色块\n" +
+            "  col += (ign(fragCoord) - 0.5) / 255.0;\n" +
             "  return half4(clamp(col, 0.0, 1.0), 1.0);\n" +
             "}";
 
@@ -564,6 +571,7 @@ public class LauncherView extends View {
         paint.setAntiAlias(!lowEnd);
         paint.setFilterBitmap(!lowEnd);
         wallPaint.setAntiAlias(!lowEnd);
+        wallPaint.setDither(true);
         invalidate();
     }
 
