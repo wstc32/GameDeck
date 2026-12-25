@@ -286,6 +286,9 @@ public class MainActivity extends Activity implements LauncherView.Listener {
         super.onResume();
         isForeground = true;
         hideSystemUi();
+        if (launcherView != null) {
+            launcherView.setDefaultHomeStatus(isDefaultHomeLauncher());
+        }
         if (rustReady) {
             refreshUi();
             syncWallpaperRuntime();
@@ -293,6 +296,17 @@ public class MainActivity extends Activity implements LauncherView.Listener {
         if (launcherView != null) launcherView.setAnimationActive(true);
         mainHandler.removeCallbacks(clockTicker);
         mainHandler.postDelayed(clockTicker, 30_000L);
+    }
+
+    private boolean isDefaultHomeLauncher() {
+        try {
+            Intent intent = new Intent(Intent.ACTION_MAIN);
+            intent.addCategory(Intent.CATEGORY_HOME);
+            ResolveInfo ri = getPackageManager().resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY);
+            return ri != null && ri.activityInfo != null && getPackageName().equals(ri.activityInfo.packageName);
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     @Override

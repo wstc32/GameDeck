@@ -68,6 +68,10 @@ public final class I18n {
     public static final int K_WELCOME_START = 48;
     public static final int K_WELCOME_GESTURE = 49;
     public static final int K_PIX_MODE_LABEL = 50;
+    public static final int K_HOME_STEP_SUB = 51;
+    public static final int K_HOME_SKIP = 52;
+    public static final int K_HOME_WARN = 53;
+    public static final int K_HOME_CONFIRM_SKIP = 54;
     public static final String[] LANG_CODES = {"zh-CN", "zh-TW", "en", "ja", "ko", "ru", "es", "fr", "de", "pt", "it", "tr", "vi", "th", "ar", "id"};
     public static final String[] LANG_NAMES = {"简体中文", "繁體中文", "English", "日本語", "한국어", "Русский", "Español", "Français", "Deutsch", "Português", "Italiano", "Türkçe", "Tiếng Việt", "ไทย", "العربية", "Indonesia"};
     private static final String[][] TABLE = {
@@ -172,7 +176,29 @@ public final class I18n {
         usePixelFont = missing;
     }
 
+    private static final String[][] EXTRA_HOME = {
+        {"按下 Home 键直达游戏桌面，不退回原系统", "暂不设置", "未设为默认桌面，按 Home 键将退回原桌面，确定跳过？", "确认暂不设置"},
+        {"按下 Home 鍵直達遊戲桌面，不退回原系統", "暫不設定", "未設為預設桌面，按 Home 鍵將退回原桌面，確定跳過？", "確認暫不設定"},
+        {"Press Home to return straight to GameDeck", "Skip", "Not set as default Home yet. Press Home will exit. Skip anyway?", "Confirm Skip"},
+        {"ホームボタンでいつでも GameDeck に戻れます", "あとで", "標準ホーム未設定です。本当にスキップしますか？", "設定せず進む"},
+        {"홈 버튼으로 언제든 GameDeck으로 돌아옵니다", "나중에", "기본 홈이 설정되지 않았습니다. 정말 건너뛸까요?", "건너뛰기 확인"},
+        {"Кнопка Домой сразу откроет GameDeck", "Позже", "Главный экран не выбран. Пропустить?", "Подтвердить"},
+        {"Pulsa Inicio para volver siempre a GameDeck", "Omitir", "No es el inicio predeterminado. ¿Seguro que omites?", "Confirmar"},
+        {"Le bouton Accueil ramène toujours sur GameDeck", "Ignorer", "Non défini par défaut. Ignorer quand même ?", "Confirmer"},
+        {"Home-Taste öffnet immer direkt GameDeck", "Später", "Noch kein Standard-Launcher. Wirklich überspringen?", "Bestätigen"},
+        {"Botão Início sempre abre o GameDeck", "Pular", "Ainda não é a tela padrão. Pular mesmo assim?", "Confirmar"},
+        {"Il tasto Home riporta sempre a GameDeck", "Salta", "Non è la Home predefinita. Saltare comunque?", "Conferma"},
+        {"Ana Ekran tuşu doğrudan GameDeck açar", "Geç", "Varsayılan seçilmedi. Yine de geçilsin mi?", "Onayla"},
+        {"Nhấn Home để quay lại GameDeck ngay lập tức", "Bỏ qua", "Chưa đặt làm màn hình chính. Vẫn bỏ qua?", "Xác nhận"},
+        {"กดปุ่มโฮมเพื่อกลับมาหน้า GameDeck ทันที", "ข้าม", "ยังไม่ได้ตั้งเป็นหน้าหลัก ยืนยันข้ามหรือไม่?", "ยืนยันข้าม"},
+        {"زر الرئيسية يعيدك مباشرة إلى GameDeck", "تخطي", "لم يتم تعيينه كواجهة افتراضية. تأكيد التخطي؟", "تأكيد"},
+        {"Tombol Home langsung kembali ke GameDeck", "Lewati", "Belum diatur sebagai beranda utama. Yakin lewati?", "Konfirmasi"},
+    };
+
     public static String t(int key) {
+        if (key >= 51 && key <= 54) {
+            return EXTRA_HOME[currentLang][key - 51];
+        }
         if (key < 0 || key >= TABLE[0].length) return "";
         return TABLE[currentLang][key];
     }

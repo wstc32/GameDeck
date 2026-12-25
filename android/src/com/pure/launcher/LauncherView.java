@@ -93,8 +93,10 @@ public class LauncherView extends View {
     private boolean onboarded = true;    // 收到 Rust hdr[19]==0 时自动拉起首次欢迎页
     private boolean forcePixelFont = false;
     private boolean welcomeOpen = false;
-    private int welcomeStep = 0;         // 0=地球仪选语言, 1=Switch动态手势图解, 2=色球与壁纸所见即所得
+    private int welcomeStep = 0;         // 0=默认桌面防跳过引导, 1=地球仪选语言, 2=图形化手势教学, 3=色球与壁纸所见即所得
     private int welcomeFocus = 0;
+    private boolean isDefaultHome = false;
+    private boolean welcomeSkipConfirm = false;
     private boolean langPickerOpen = false;
     private int langPickerFocus = 0;
     private final List<RectF> welcomeLangRects = new ArrayList<>();
@@ -102,6 +104,9 @@ public class LauncherView extends View {
     private final List<RectF> welcomeWpRects = new ArrayList<>();
     private final RectF welcomeNextBtn = new RectF();
     private final RectF welcomePrevBtn = new RectF();
+    private final RectF welcomeSetHomeBtn = new RectF();
+    private final RectF welcomeConfirmSkipBtn = new RectF();
+    private final RectF welcomeCancelSkipBtn = new RectF();
     private final RectF welcomeSideToggleRect = new RectF();
     private final RectF welcomeAbToggleRect = new RectF();
     private final RectF langPickerPanelRect = new RectF();
@@ -239,7 +244,7 @@ public class LauncherView extends View {
             if (needMore) {
                 boolean interacting = !scroller.isFinished()
                         || waterfallActive
-                        || (welcomeOpen && welcomeStep == 1)
+                        || (welcomeOpen && (welcomeStep == 0 || welcomeStep == 2))
                         || Math.abs(menuAnim - targetMenu) > 0.008f
                         || Math.abs(sidebarAnim - targetSb) > 0.008f
                         || Math.abs(pickerAnim - targetPk) > 0.008f
@@ -566,8 +571,17 @@ public class LauncherView extends View {
     public boolean isWelcomeOpen() { return welcomeOpen; }
     public boolean isLangPickerOpen() { return langPickerOpen; }
 
+    public void setDefaultHomeStatus(boolean isDef) {
+        if (this.isDefaultHome != isDef) {
+            this.isDefaultHome = isDef;
+            if (isDef) this.welcomeSkipConfirm = false;
+            invalidate();
+        }
+    }
+
     public void openWelcomeWizard() {
         welcomeStep = 0;
+        welcomeSkipConfirm = false;
         welcomeFocus = I18n.getLanguage();
         welcomeOpen = true;
         langPickerOpen = false;
@@ -616,51 +630,70 @@ public class LauncherView extends View {
             }
         }
         if (!welcomeOpen) return false;
+        if (welcomeSkipConfirm) {
+            if (keyCode == android.view.KeyEvent.KEYCODE_BACK || keyCode == android.view.KeyEvent.KEYCODE_BUTTON_B) {
+                welcomeSkipConfirm = false;
+                invalidate();
+            } else if (keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER || keyCode == android.view.KeyEvent.KEYCODE_ENTER || keyCode == android.view.KeyEvent.KEYCODE_BUTTON_A) {
+                welcomeSkipConfirm = false;
+                listener.onSettingAction("set:default_home");
+                invalidate();
+            }
+            return true;
+        }
         switch (keyCode) {
             case android.view.KeyEvent.KEYCODE_BACK:
             case android.view.KeyEvent.KEYCODE_BUTTON_B:
                 if (welcomeStep > 0) { welcomeStep--; invalidate(); }
                 return true;
             case android.view.KeyEvent.KEYCODE_DPAD_LEFT:
-                if (welcomeStep == 0 && welcomeFocus > 0) {
+                if (welcomeStep == 1 && welcomeFocus > 0) {
                     welcomeFocus--;
                     selectLanguage(welcomeFocus);
-                } else if (welcomeStep == 2) {
+                } else if (welcomeStep == 3) {
                     listener.onThemeDotClick((themeIndex + 4) % 5);
                 }
                 invalidate();
                 return true;
             case android.view.KeyEvent.KEYCODE_DPAD_RIGHT:
-                if (welcomeStep == 0 && welcomeFocus + 1 < I18n.LANG_COUNT) {
+                if (welcomeStep == 1 && welcomeFocus + 1 < I18n.LANG_COUNT) {
                     welcomeFocus++;
                     selectLanguage(welcomeFocus);
-                } else if (welcomeStep == 2) {
+                } else if (welcomeStep == 3) {
                     listener.onThemeDotClick((themeIndex + 1) % 5);
                 }
                 invalidate();
                 return true;
             case android.view.KeyEvent.KEYCODE_DPAD_UP:
-                if (welcomeStep == 0 && welcomeFocus >= 4) {
+                if (welcomeStep == 1 && welcomeFocus >= 4) {
                     welcomeFocus -= 4;
                     selectLanguage(welcomeFocus);
                     invalidate();
-                } else if (welcomeStep == 1) {
+                } else if (welcomeStep == 2) {
                     listener.onOptionChange(6, sidebarLeft ? 0 : 1);
                 }
                 return true;
             case android.view.KeyEvent.KEYCODE_DPAD_DOWN:
-                if (welcomeStep == 0 && welcomeFocus + 4 < I18n.LANG_COUNT) {
+                if (welcomeStep == 1 && welcomeFocus + 4 < I18n.LANG_COUNT) {
                     welcomeFocus += 4;
                     selectLanguage(welcomeFocus);
                     invalidate();
-                } else if (welcomeStep == 1) {
+                } else if (welcomeStep == 2) {
                     listener.onOptionChange(0, swapAb ? 0 : 1);
                 }
                 return true;
             case android.view.KeyEvent.KEYCODE_DPAD_CENTER:
             case android.view.KeyEvent.KEYCODE_ENTER:
             case android.view.KeyEvent.KEYCODE_BUTTON_A:
-                if (welcomeStep < 2) {
+                if (welcomeStep == 0) {
+                    if (isDefaultHome) {
+                        welcomeStep = 1;
+                        kickAnimation();
+                    } else {
+                        // 心急猛按 A 键时，优先引导去设置默认桌面，绝不直接跳过
+                        listener.onSettingAction("set:default_home");
+                    }
+                } else if (welcomeStep < 3) {
                     welcomeStep++;
                     kickAnimation();
                 } else {
@@ -3071,7 +3104,29 @@ public class LauncherView extends View {
 
     private void handleTap(float x, float y) {
         if (welcomeOpen) {
+            if (welcomeSkipConfirm) {
+                if (!welcomeCancelSkipBtn.isEmpty() && welcomeCancelSkipBtn.contains(x, y)) {
+                    welcomeSkipConfirm = false;
+                    listener.onSettingAction("set:default_home");
+                    invalidate();
+                    return;
+                }
+                if (!welcomeConfirmSkipBtn.isEmpty() && welcomeConfirmSkipBtn.contains(x, y)) {
+                    welcomeSkipConfirm = false;
+                    welcomeStep = 1;
+                    kickAnimation();
+                    return;
+                }
+                welcomeSkipConfirm = false;
+                invalidate();
+                return;
+            }
             if (welcomeStep == 0) {
+                if (!welcomeSetHomeBtn.isEmpty() && welcomeSetHomeBtn.contains(x, y)) {
+                    listener.onSettingAction("set:default_home");
+                    return;
+                }
+            } else if (welcomeStep == 1) {
                 for (int i = 0; i < welcomeLangRects.size(); i++) {
                     if (welcomeLangRects.get(i).contains(x, y)) {
                         welcomeFocus = i;
@@ -3079,7 +3134,7 @@ public class LauncherView extends View {
                         return;
                     }
                 }
-            } else if (welcomeStep == 1) {
+            } else if (welcomeStep == 2) {
                 if (!welcomeSideToggleRect.isEmpty() && welcomeSideToggleRect.contains(x, y)) {
                     listener.onOptionChange(6, sidebarLeft ? 0 : 1);
                     return;
@@ -3088,7 +3143,7 @@ public class LauncherView extends View {
                     listener.onOptionChange(0, swapAb ? 0 : 1);
                     return;
                 }
-            } else if (welcomeStep == 2) {
+            } else if (welcomeStep == 3) {
                 for (int i = 0; i < welcomeThemeRects.size(); i++) {
                     if (welcomeThemeRects.get(i).contains(x, y)) {
                         listener.onThemeDotClick(i);
@@ -3108,7 +3163,16 @@ public class LauncherView extends View {
                 return;
             }
             if (!welcomeNextBtn.isEmpty() && welcomeNextBtn.contains(x, y)) {
-                if (welcomeStep < 2) {
+                if (welcomeStep == 0) {
+                    if (isDefaultHome) {
+                        welcomeStep = 1;
+                        kickAnimation();
+                    } else {
+                        // 未设默认桌面：必须二次确认才放行，防止心急误跳
+                        welcomeSkipConfirm = true;
+                        invalidate();
+                    }
+                } else if (welcomeStep < 3) {
                     welcomeStep++;
                     kickAnimation();
                 } else {
@@ -3376,23 +3440,25 @@ public class LauncherView extends View {
         canvas.drawRoundRect(card, dp(22), dp(22), paint);
         paint.setStyle(Paint.Style.FILL);
 
-        // 顶部栏: 左侧图标 + 标题 | 中间 Switch 风格 3 颗进度圆点 | 右侧字体引擎徽章
+        // 顶部栏: 左侧图标 + 标题 | 中间 4 步进度圆点 | 右侧字体引擎徽章
         float headY = ct + dp(28);
-        if (welcomeStep == 0) drawGlobeIcon(canvas, cl + dp(28), headY, dp(10.5f));
-        else if (welcomeStep == 1) drawGamepadMiniIcon(canvas, cl + dp(28), headY, dp(11));
+        if (welcomeStep == 0) drawHomeHouseIcon(canvas, cl + dp(28), headY, dp(10.5f), isDefaultHome);
+        else if (welcomeStep == 1) drawGlobeIcon(canvas, cl + dp(28), headY, dp(10.5f));
+        else if (welcomeStep == 2) drawGamepadMiniIcon(canvas, cl + dp(28), headY, dp(11));
         else drawPaletteMiniIcon(canvas, cl + dp(28), headY, dp(10));
 
-        String headTitle = welcomeStep == 0 ? I18n.t(I18n.K_WELCOME_TITLE)
-                : (welcomeStep == 1 ? I18n.t(I18n.K_WELCOME_STEP2) : I18n.t(I18n.K_WELCOME_STEP3));
+        String headTitle = welcomeStep == 0 ? I18n.t(I18n.K_SET_DEFAULT_HOME)
+                : (welcomeStep == 1 ? I18n.t(I18n.K_WELCOME_TITLE)
+                : (welcomeStep == 2 ? I18n.t(I18n.K_WELCOME_STEP2) : I18n.t(I18n.K_WELCOME_STEP3)));
         textPaint.setTypeface(Typeface.DEFAULT_BOLD);
         textPaint.setTextSize(dp(15.5f));
         textPaint.setColor(0xFFFFFFFF);
         I18n.drawText(canvas, headTitle, cl + dp(48), headY + dp(5), textPaint);
 
-        // Switch 风格 3 步进度胶囊点
+        // 4 步进度胶囊点
         float dotCx = (cl + cr) * 0.5f;
-        for (int i = 0; i < 3; i++) {
-            float dx = dotCx + (i - 1) * dp(18);
+        for (int i = 0; i < 4; i++) {
+            float dx = dotCx + (i - 1.5f) * dp(18);
             paint.setColor(i == welcomeStep ? ((0xFF << 24) | glowBright) : (i < welcomeStep ? 0xAAFFFFFF : 0x33FFFFFF));
             if (i == welcomeStep) {
                 canvas.drawRoundRect(new RectF(dx - dp(8), headY - dp(3.5f), dx + dp(8), headY + dp(3.5f)), dp(3.5f), dp(3.5f), paint);
@@ -3423,18 +3489,21 @@ public class LauncherView extends View {
         welcomeLangRects.clear();
         welcomeThemeRects.clear();
         welcomeWpRects.clear();
+        welcomeSetHomeBtn.setEmpty();
         welcomeSideToggleRect.setEmpty();
         welcomeAbToggleRect.setEmpty();
 
         if (welcomeStep == 0) {
-            drawLangGrid(canvas, bodyL, bodyT, bodyW, bodyH, welcomeFocus, welcomeLangRects);
+            drawWelcomeDefaultHomeStep(canvas, bodyL, bodyT, bodyW, bodyH);
         } else if (welcomeStep == 1) {
+            drawLangGrid(canvas, bodyL, bodyT, bodyW, bodyH, welcomeFocus, welcomeLangRects);
+        } else if (welcomeStep == 2) {
             drawWelcomeVisualGestures(canvas, bodyL, bodyT, bodyW, bodyH);
         } else {
             drawWelcomeVisualTheme(canvas, bodyL, bodyT, bodyW, bodyH);
         }
 
-        // 底部导航栏: 左侧返回箭头 + 右侧大号 Switch 风格 [A] 下一步 / 开始使用 按钮
+        // 底部导航栏: 左侧返回 + 右侧主按钮 (Step 0 未设默认桌面时显示弱化「暂不设置」，点击弹二次防误跳确认)
         float footCy = cb - dp(27);
         if (welcomeStep > 0) {
             welcomePrevBtn.set(cl + dp(18), footCy - dp(17), cl + dp(94), footCy + dp(17));
@@ -3449,16 +3518,131 @@ public class LauncherView extends View {
             welcomePrevBtn.setEmpty();
         }
 
-        String nextLbl = (welcomeStep < 2 ? I18n.t(I18n.K_WELCOME_NEXT) + "  ▶" : "✔  " + I18n.t(I18n.K_WELCOME_START));
+        boolean isWeakSkip = (welcomeStep == 0 && !isDefaultHome);
+        String nextLbl = isWeakSkip ? I18n.t(I18n.K_HOME_SKIP)
+                : (welcomeStep < 3 ? I18n.t(I18n.K_WELCOME_NEXT) + "  ▶" : "✔  " + I18n.t(I18n.K_WELCOME_START));
         textPaint.setTypeface(Typeface.DEFAULT_BOLD);
-        textPaint.setTextSize(dp(13));
-        float nw = Math.max(dp(126), I18n.measureText(nextLbl, textPaint) + dp(42));
+        textPaint.setTextSize(dp(isWeakSkip ? 12f : 13f));
+        float nw = Math.max(dp(116), I18n.measureText(nextLbl, textPaint) + dp(38));
         welcomeNextBtn.set(cr - dp(18) - nw, footCy - dp(18), cr - dp(18), footCy + dp(18));
-        paint.setColor((0xFF << 24) | glowRgb);
+        paint.setColor(isWeakSkip ? 0x22FFFFFF : ((0xFF << 24) | glowRgb));
         canvas.drawRoundRect(welcomeNextBtn, dp(18), dp(18), paint);
-        textPaint.setColor(0xFF040914);
+        textPaint.setColor(isWeakSkip ? 0xAAFFFFFF : 0xFF040914);
         float ntw = I18n.measureText(nextLbl, textPaint);
         I18n.drawText(canvas, nextLbl, welcomeNextBtn.centerX() - ntw * 0.5f, footCy + dp(4.5f), textPaint);
+
+        // 二次防误跳确认浮层
+        if (welcomeSkipConfirm) {
+            drawWelcomeSkipConfirmDialog(canvas, cl, ct, cardW, cardH);
+        }
+    }
+
+    /** Step 0: 一上来强制引导设置默认桌面，带脉冲图标与实时检测回显 */
+    private void drawWelcomeDefaultHomeStep(Canvas canvas, float bx, float by, float bw, float bh) {
+        float cx = bx + bw * 0.5f;
+        float iconY = by + bh * 0.30f;
+        float pulse = 0.5f + 0.5f * (float) Math.sin(getAnimTimeSec() * 3.0f);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor((((int) (0x18 + 0x1A * pulse)) << 24) | (isDefaultHome ? 0x34D399 : glowRgb));
+        canvas.drawCircle(cx, iconY, dp(34 + 4 * pulse), paint);
+        paint.setColor(isDefaultHome ? 0xFF10B981 : ((0x44 << 24) | glowRgb));
+        canvas.drawCircle(cx, iconY, dp(26), paint);
+        drawHomeHouseIcon(canvas, cx, iconY, dp(14), isDefaultHome);
+
+        String sub = isDefaultHome ? ("✔  " + I18n.t(I18n.K_SET_DEFAULT_HOME)) : I18n.t(I18n.K_HOME_STEP_SUB);
+        textPaint.setTypeface(Typeface.DEFAULT_BOLD);
+        textPaint.setTextSize(dp(13));
+        textPaint.setColor(isDefaultHome ? 0xFF6EE7B7 : 0xE6FFFFFF);
+        float sw = I18n.measureText(sub, textPaint);
+        I18n.drawText(canvas, sub, cx - sw * 0.5f, by + bh * 0.60f, textPaint);
+
+        // 醒目大号「设为默认桌面」主按钮
+        String btnTxt = I18n.t(I18n.K_SET_DEFAULT_HOME);
+        textPaint.setTypeface(Typeface.DEFAULT_BOLD);
+        textPaint.setTextSize(dp(14));
+        float btnW = Math.max(dp(200), I18n.measureText(btnTxt, textPaint) + dp(56));
+        float btnY = by + bh * 0.78f;
+        welcomeSetHomeBtn.set(cx - btnW * 0.5f, btnY - dp(21), cx + btnW * 0.5f, btnY + dp(21));
+        paint.setColor(isDefaultHome ? 0x3310B981 : ((0xFF << 24) | glowRgb));
+        canvas.drawRoundRect(welcomeSetHomeBtn, dp(21), dp(21), paint);
+        textPaint.setColor(isDefaultHome ? 0xFFA7F3D0 : 0xFF040914);
+        float btw = I18n.measureText(btnTxt, textPaint);
+        I18n.drawText(canvas, btnTxt, cx - btw * 0.5f, btnY + dp(5), textPaint);
+    }
+
+    /** 未设默认桌面点击「暂不设置」时的二次防误跳确认卡片 */
+    private void drawWelcomeSkipConfirmDialog(Canvas canvas, float cl, float ct, float cw, float ch) {
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(0xD202060F);
+        canvas.drawRoundRect(new RectF(cl, ct, cl + cw, ct + ch), dp(22), dp(22), paint);
+
+        float dw = Math.min(dp(390), cw - dp(48));
+        float dh = dp(156);
+        float dl = cl + (cw - dw) * 0.5f;
+        float dt = ct + (ch - dh) * 0.5f;
+        RectF box = new RectF(dl, dt, dl + dw, dt + dh);
+        paint.setColor(0xFF0D1526);
+        canvas.drawRoundRect(box, dp(18), dp(18), paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(dp(1.5f));
+        paint.setColor(0xFFF59E0B);
+        canvas.drawRoundRect(box, dp(18), dp(18), paint);
+        paint.setStyle(Paint.Style.FILL);
+
+        // 顶部警告圆标 !
+        float cx = box.centerX();
+        paint.setColor(0x33F59E0B);
+        canvas.drawCircle(cx, dt + dp(28), dp(15), paint);
+        textPaint.setTypeface(Typeface.DEFAULT_BOLD);
+        textPaint.setTextSize(dp(16));
+        textPaint.setColor(0xFFFBBF24);
+        canvas.drawText("!", cx - textPaint.measureText("!") * 0.5f, dt + dp(34), textPaint);
+
+        String warn = I18n.t(I18n.K_HOME_WARN);
+        textPaint.setTypeface(Typeface.DEFAULT_BOLD);
+        textPaint.setTextSize(dp(12.2f));
+        textPaint.setColor(0xFFFFFFFF);
+        float ww = I18n.measureText(warn, textPaint);
+        if (ww <= dw - dp(28)) {
+            I18n.drawText(canvas, warn, cx - ww * 0.5f, dt + dp(72), textPaint);
+        } else {
+            int mid = warn.length() / 2;
+            String l1 = warn.substring(0, mid), l2 = warn.substring(mid);
+            I18n.drawText(canvas, l1, cx - I18n.measureText(l1, textPaint) * 0.5f, dt + dp(64), textPaint);
+            I18n.drawText(canvas, l2, cx - I18n.measureText(l2, textPaint) * 0.5f, dt + dp(82), textPaint);
+        }
+
+        // 左: 次要「确认暂不设置」 | 右: 高亮「设为默认桌面」
+        float btnY = box.bottom - dp(32);
+        float halfW = (dw - dp(40)) * 0.5f;
+        welcomeConfirmSkipBtn.set(dl + dp(14), btnY - dp(18), dl + dp(14) + halfW, btnY + dp(18));
+        welcomeCancelSkipBtn.set(dl + dw - dp(14) - halfW, btnY - dp(18), dl + dw - dp(14), btnY + dp(18));
+
+        paint.setColor(0x28FFFFFF);
+        canvas.drawRoundRect(welcomeConfirmSkipBtn, dp(18), dp(18), paint);
+        textPaint.setTextSize(dp(11.5f));
+        textPaint.setColor(0xCCFFFFFF);
+        String cSkip = I18n.t(I18n.K_HOME_CONFIRM_SKIP);
+        I18n.drawText(canvas, cSkip, welcomeConfirmSkipBtn.centerX() - I18n.measureText(cSkip, textPaint) * 0.5f, btnY + dp(4), textPaint);
+
+        paint.setColor((0xFF << 24) | glowRgb);
+        canvas.drawRoundRect(welcomeCancelSkipBtn, dp(18), dp(18), paint);
+        textPaint.setColor(0xFF040914);
+        String goSet = I18n.t(I18n.K_SET_DEFAULT_HOME);
+        I18n.drawText(canvas, goSet, welcomeCancelSkipBtn.centerX() - I18n.measureText(goSet, textPaint) * 0.5f, btnY + dp(4), textPaint);
+    }
+
+    private void drawHomeHouseIcon(Canvas canvas, float cx, float cy, float r, boolean done) {
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(dp(2.0f));
+        paint.setColor(done ? 0xFFFFFFFF : ((0xFF << 24) | glowBright));
+        Path roof = new Path();
+        roof.moveTo(cx - r, cy - r * 0.05f);
+        roof.lineTo(cx, cy - r * 0.92f);
+        roof.lineTo(cx + r, cy - r * 0.05f);
+        canvas.drawPath(roof, paint);
+        canvas.drawRoundRect(new RectF(cx - r * 0.68f, cy - r * 0.08f, cx + r * 0.68f, cy + r * 0.85f), dp(2.5f), dp(2.5f), paint);
+        paint.setStyle(Paint.Style.FILL);
     }
 
     /** Step 1: 3 张 Switch 风格纯图形动态教学卡片 (不识字也能看懂整个启动器操作！) */
