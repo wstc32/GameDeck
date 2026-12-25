@@ -1,16 +1,34 @@
 #![allow(non_snake_case)]
+
+#[cfg(target_arch = "wasm32")]
+mod wasm_web;
+
+#[cfg(not(target_arch = "wasm32"))]
 mod emu;
+#[cfg(not(target_arch = "wasm32"))]
 mod gles_wall;
+#[cfg(not(target_arch = "wasm32"))]
 mod jni_raw;
+#[cfg(not(target_arch = "wasm32"))]
 mod model;
+#[cfg(not(target_arch = "wasm32"))]
 mod state;
 
+#[cfg(not(target_arch = "wasm32"))]
 use jni_raw::{ints_to_jintarray, jstr_to_string, str_to_jstr, JClass, JInt, JIntArray, JNIEnv, JObject, JString};
+#[cfg(not(target_arch = "wasm32"))]
 use model::{ActionCommand, AppFilter, NavTab};
+#[cfg(not(target_arch = "wasm32"))]
 use state::LauncherEngine;
+#[cfg(not(target_arch = "wasm32"))]
 use std::sync::{Mutex, OnceLock};
 
+#[cfg(not(target_arch = "wasm32"))]
 static ENGINE: OnceLock<Mutex<LauncherEngine>> = OnceLock::new();
+
+#[cfg(not(target_arch = "wasm32"))]
+mod android_exports {
+use super::*;
 
 #[no_mangle]
 pub unsafe extern "C" fn Java_com_pure_launcher_RustCore_nativeInit(
@@ -253,4 +271,5 @@ pub unsafe extern "C" fn Java_com_pure_launcher_RustCore_nativeGlesRender(
 #[no_mangle]
 pub unsafe extern "C" fn Java_com_pure_launcher_RustCore_nativeGlesStop(_env: JNIEnv, _cls: JClass) {
     gles_wall::stop();
+}
 }

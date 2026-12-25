@@ -189,42 +189,41 @@
     .metric strong { display: block; font-size: 22px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
     .metric span { font-size: 12.5px; color: var(--muted); }
 
-    /* Interactive Device Mockup (100% Original, Zero Trademarks) */
+    /* Interactive Rust WASM + WebGL Live Preview */
     .device-frame {
-      max-width: 860px; margin: 0 auto; padding: 14px; border-radius: 30px;
+      max-width: 860px; margin: 0 auto; padding: 12px; border-radius: 28px;
       background: linear-gradient(155deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03));
       border: 1px solid rgba(255,255,255,0.18);
       box-shadow: 0 32px 90px rgba(0,0,0,0.68);
     }
     .device-screen {
-      position: relative; border-radius: 20px; overflow: hidden; aspect-ratio: 16 / 9;
-      background: radial-gradient(circle at 18% 18%, rgba(56,189,248,0.22), transparent 55%),
-                  linear-gradient(180deg, var(--bg-0), var(--bg-1));
-      padding: 20px 26px; display: flex; flex-direction: column; justify-content: space-between;
-      text-align: left;
+      position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 16 / 9;
+      background: #020714; user-select: none; -webkit-user-select: none; cursor: pointer;
     }
-    .scr-bar { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: rgba(255,255,255,0.82); }
-    .scr-center { text-align: center; }
-    .scr-time { font-size: clamp(32px, 5vw, 56px); font-weight: 800; letter-spacing: 2px; line-height: 1.05; }
-    .scr-hint { font-size: 12.5px; color: rgba(255,255,255,0.68); margin-top: 6px; }
-    .scr-dock { display: flex; align-items: flex-end; gap: 12px; overflow: hidden; }
-    .tile {
-      width: 62px; height: 62px; border-radius: 15px; flex-shrink: 0;
-      background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.16);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-      font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.9);
+    .device-screen canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
     }
-    .tile.active {
-      width: 82px; height: 82px; background: rgba(255,255,255,0.18);
-      border: 2.5px solid #fff; box-shadow: 0 0 28px rgba(56,189,248,0.42); font-size: 12px;
+    .wasm-pill {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 4;
+      pointer-events: none; font-size: 11px; font-weight: 700; letter-spacing: 0.4px;
+      padding: 3px 10px; border-radius: 999px;
+      background: rgba(4, 7, 15, 0.56); border: 1px solid rgba(255,255,255,0.16); color: #bae6fd;
+      backdrop-filter: blur(8px);
     }
-    .swatch-bar {
-      display: flex; justify-content: center; align-items: center; gap: 12px;
+    .demo-controls {
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px;
       margin-top: 16px; font-size: 13px; color: var(--muted);
     }
+    .demo-btn {
+      background: rgba(255,255,255,0.07); color: #e2e8f0; border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .demo-btn:hover, .demo-btn.active { border-color: var(--accent); background: var(--accent-soft); color: #fff; }
+    .swatch-sep { width: 1px; height: 18px; background: var(--border); margin: 0 4px; }
     .swatch {
       width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
-      border: 2px solid transparent; transition: transform .16s;
+      border: 2px solid transparent; transition: transform .16s; display: inline-block;
     }
     .swatch.active, .swatch:hover { transform: scale(1.2); border-color: #fff; }
 
@@ -341,46 +340,22 @@
       </div>
 
       <div class="device-frame">
-        <div class="device-screen">
-          <div class="scr-bar">
-            <div><strong>GameDeck</strong> &nbsp;·&nbsp; CPU 38°C &nbsp; RAM 5.8G</div>
-            <div>21:30 &nbsp; 98%</div>
-          </div>
-          <div class="scr-center">
-            <div class="scr-time">21:30</div>
-            <div class="scr-hint" data-i18n="mock_hint"></div>
-          </div>
-          <div class="scr-dock">
-            <div class="tile active">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              <span>Cloud Play</span>
-            </div>
-            <div class="tile">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="4"/></svg>
-              <span>Arcade</span>
-            </div>
-            <div class="tile">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>
-              <span>Racer X</span>
-            </div>
-            <div class="tile">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.5 2 7-6.5-4.5-6.5 4.5 2-7L2 9h7z"/></svg>
-              <span>Star Quest</span>
-            </div>
-            <div class="tile">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              <span data-i18n="mock_add"></span>
-            </div>
-          </div>
+        <div class="device-screen" id="live-deck" tabindex="0" aria-label="GameDeck Interactive Rust WebAssembly Preview">
+          <canvas id="rust-gl"></canvas>
+          <canvas id="rust-ui"></canvas>
+          <div class="wasm-pill" id="wasm-badge">Rust WASM + WebGL Live</div>
         </div>
       </div>
-      <div class="swatch-bar">
-        <span data-i18n="theme_try"></span>
-        <span class="swatch active" style="background:#38bdf8" data-b0="#04070f" data-b1="#0b1529" data-acc="#38bdf8" data-br="#bae6fd"></span>
-        <span class="swatch" style="background:#34d399" data-b0="#030f0b" data-b1="#0a291e" data-acc="#34d399" data-br="#a7f3d0"></span>
-        <span class="swatch" style="background:#fb7185" data-b0="#120407" data-b1="#300a14" data-acc="#fb7185" data-br="#fecdd3"></span>
-        <span class="swatch" style="background:#cbd5e1" data-b0="#090a0d" data-b1="#1c2029" data-acc="#cbd5e1" data-br="#f8fafc"></span>
-        <span class="swatch" style="background:#f59e0b" data-b0="#120a03" data-b1="#2e1908" data-acc="#f59e0b" data-br="#fde68a"></span>
+      <div class="demo-controls">
+        <button class="demo-btn active" id="btn-demo-home" data-i18n="mock_home">Home</button>
+        <button class="demo-btn" id="btn-demo-apps" data-i18n="mock_apps">All Apps</button>
+        <button class="demo-btn" id="btn-demo-sb" data-i18n="mock_sb">Quick Bar</button>
+        <span class="swatch-sep"></span>
+        <span class="swatch active" style="background:#38bdf8" data-idx="0" data-b0="#04070f" data-b1="#0b1529" data-acc="#38bdf8" data-br="#bae6fd"></span>
+        <span class="swatch" style="background:#34d399" data-idx="1" data-b0="#030f0b" data-b1="#0a291e" data-acc="#34d399" data-br="#a7f3d0"></span>
+        <span class="swatch" style="background:#fb7185" data-idx="2" data-b0="#120407" data-b1="#300a14" data-acc="#fb7185" data-br="#fecdd3"></span>
+        <span class="swatch" style="background:#cbd5e1" data-idx="3" data-b0="#090a0d" data-b1="#1c2029" data-acc="#cbd5e1" data-br="#f8fafc"></span>
+        <span class="swatch" style="background:#f59e0b" data-idx="4" data-b0="#120a03" data-b1="#2e1908" data-acc="#f59e0b" data-br="#fde68a"></span>
       </div>
     </section>
 
@@ -917,8 +892,376 @@
           document.documentElement.style.setProperty("--bg-1", b1);
           document.documentElement.style.setProperty("--accent", acc);
           document.documentElement.style.setProperty("--accent-bright", el.dataset.br);
+          if (window.__rustWasm) window.__rustWasm.wasm_set_theme(parseInt(el.dataset.idx || "0", 10));
         });
       });
+    })();
+
+    // Real Rust WebAssembly Core + Same-Source WebGL Starlight Shader Live Preview
+    (async function initRustLivePreview() {
+      const box = document.getElementById("live-deck");
+      const glCanvas = document.getElementById("rust-gl");
+      const uiCanvas = document.getElementById("rust-ui");
+      const ctx = uiCanvas.getContext("2d");
+      const btnHome = document.getElementById("btn-demo-home");
+      const btnApps = document.getElementById("btn-demo-apps");
+      const btnSb = document.getElementById("btn-demo-sb");
+
+      // Load real compiled Rust WASM (4.2 KB, zero dependencies)
+      let wasm = null;
+      let fragSrc = "";
+      try {
+        const res = await fetch("./gamedeck_web.wasm");
+        const bytes = await res.arrayBuffer();
+        const mod = await WebAssembly.instantiate(bytes, {});
+        wasm = mod.instance.exports;
+        window.__rustWasm = wasm;
+        const ptr = wasm.wasm_frag_ptr();
+        const len = wasm.wasm_frag_len();
+        fragSrc = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, ptr, len));
+      } catch (e) {
+        document.getElementById("wasm-badge").textContent = "WebGL Live Preview";
+        return;
+      }
+
+      // Initialize WebGL with the exact GLSL shader exported from Rust WASM memory
+      const gl = glCanvas.getContext("webgl", { antialias: false, alpha: false });
+      let prog = null, uRes, uTime, uDepth, uBgDark, uBgMid, uGlow, uGlowBright;
+      if (gl && fragSrc) {
+        const vs = gl.createShader(gl.VERTEX_SHADER);
+        gl.shaderSource(vs, "attribute vec2 aPos; void main(){ gl_Position = vec4(aPos,0.0,1.0); }");
+        gl.compileShader(vs);
+        const fs = gl.createShader(gl.FRAGMENT_SHADER);
+        gl.shaderSource(fs, fragSrc);
+        gl.compileShader(fs);
+        prog = gl.createProgram();
+        gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+        gl.useProgram(prog);
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+        const aPos = gl.getAttribLocation(prog, "aPos");
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+        uRes = gl.getUniformLocation(prog, "uRes");
+        uTime = gl.getUniformLocation(prog, "uTime");
+        uDepth = gl.getUniformLocation(prog, "uDepth");
+        uBgDark = gl.getUniformLocation(prog, "uBgDark");
+        uBgMid = gl.getUniformLocation(prog, "uBgMid");
+        uGlow = gl.getUniformLocation(prog, "uGlow");
+        uGlowBright = gl.getUniformLocation(prog, "uGlowBright");
+      }
+
+      const HOME_APPS = [
+        { name: "Settings", col: "#334155", icon: "gear" },
+        { name: "Cloud Play", col: "#0284c7", icon: "play" },
+        { name: "Arcade Hub", col: "#059669", icon: "pad" },
+        { name: "Cyber Drift", col: "#e11d48", icon: "wheel" },
+        { name: "Star Quest", col: "#d97706", icon: "star" },
+        { name: "Add App", col: "#1e293b", icon: "plus" }
+      ];
+      const DRAWER_APPS = [
+        { name: "Cloud Play", tag: "Streaming", col: "#0284c7" },
+        { name: "Arcade Hub", tag: "Local", col: "#059669" },
+        { name: "Cyber Drift", tag: "Racing", col: "#e11d48" },
+        { name: "Star Quest", tag: "RPG", col: "#d97706" },
+        { name: "Pixel Arena", tag: "Action", col: "#7c3aed" },
+        { name: "Retro Vault", tag: "Library", col: "#0d9488" },
+        { name: "File Manager", tag: "Tool", col: "#475569" },
+        { name: "Gamepad Test", tag: "System", col: "#2563eb" }
+      ];
+
+      let hitRects = [], sbRect = null, sbBriRect = null, sbVolRect = null, sbSideRect = null, handleRect = null;
+      let dragStartY = null, lastTs = performance.now(), lastGpTs = 0;
+
+      function rgb(c) { return [((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255]; }
+      function hex(c) { return "#" + (c & 0xffffff).toString(16).padStart(6, "0"); }
+      function rr(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+      }
+
+      function syncCanvasSize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(320, Math.floor(box.clientWidth * dpr));
+        const h = Math.max(180, Math.floor(box.clientHeight * dpr));
+        if (glCanvas.width !== w || glCanvas.height !== h) {
+          glCanvas.width = uiCanvas.width = w;
+          glCanvas.height = uiCanvas.height = h;
+        }
+        return { w, h, dpr };
+      }
+
+      function drawGlyph(cx, cy, s, kind) {
+        ctx.save(); ctx.strokeStyle = "#fff"; ctx.fillStyle = "#fff"; ctx.lineWidth = s * 0.12; ctx.lineCap = "round";
+        if (kind === "gear") {
+          ctx.beginPath(); ctx.arc(cx, cy, s * 0.28, 0, Math.PI * 2); ctx.stroke();
+          for (let i = 0; i < 8; i++) {
+            const a = i * Math.PI / 4;
+            ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * s * 0.34, cy + Math.sin(a) * s * 0.34);
+            ctx.lineTo(cx + Math.cos(a) * s * 0.48, cy + Math.sin(a) * s * 0.48); ctx.stroke();
+          }
+        } else if (kind === "play") {
+          ctx.beginPath(); ctx.moveTo(cx - s * 0.18, cy - s * 0.28); ctx.lineTo(cx + s * 0.30, cy); ctx.lineTo(cx - s * 0.18, cy + s * 0.28); ctx.closePath(); ctx.fill();
+        } else if (kind === "plus") {
+          ctx.beginPath(); ctx.moveTo(cx - s * 0.28, cy); ctx.lineTo(cx + s * 0.28, cy);
+          ctx.moveTo(cx, cy - s * 0.28); ctx.lineTo(cx, cy + s * 0.28); ctx.stroke();
+        } else if (kind === "star") {
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 === 0 ? s * 0.38 : s * 0.17;
+            if (i === 0) ctx.moveTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+            else ctx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+          }
+          ctx.closePath(); ctx.fill();
+        } else if (kind === "wheel") {
+          ctx.beginPath(); ctx.arc(cx, cy, s * 0.36, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, cy, s * 0.10, 0, Math.PI * 2); ctx.fill();
+        } else {
+          rr(cx - s * 0.40, cy - s * 0.25, s * 0.80, s * 0.50, s * 0.16); ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx - s * 0.18, cy, s * 0.08, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + s * 0.18, cy, s * 0.08, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function pollGamepad(now) {
+        if (!navigator.getGamepads || now - lastGpTs < 170) return;
+        const pads = navigator.getGamepads();
+        const p = pads && pads[0];
+        if (!p) return;
+        const lx = p.axes[0] || 0, ly = p.axes[1] || 0;
+        if (lx < -0.55 || (p.buttons[14] && p.buttons[14].pressed)) { wasm.wasm_input(1); lastGpTs = now; }
+        else if (lx > 0.55 || (p.buttons[15] && p.buttons[15].pressed)) { wasm.wasm_input(2); lastGpTs = now; }
+        else if (ly < -0.55 || (p.buttons[12] && p.buttons[12].pressed)) { wasm.wasm_input(3); lastGpTs = now; }
+        else if (ly > 0.55 || (p.buttons[13] && p.buttons[13].pressed)) { wasm.wasm_input(4); lastGpTs = now; }
+        else if (p.buttons[0] && p.buttons[0].pressed) { wasm.wasm_input(5); lastGpTs = now; }
+        else if (p.buttons[1] && p.buttons[1].pressed) { wasm.wasm_input(6); lastGpTs = now; }
+      }
+
+      function frame(now) {
+        const dt = (now - lastTs) * 0.001; lastTs = now;
+        wasm.wasm_tick(dt);
+        pollGamepad(now);
+
+        const { w, h } = syncCanvasSize();
+        const tab = wasm.wasm_get_tab();
+        const foc = wasm.wasm_get_focus();
+        const depth = wasm.wasm_get_depth();
+        const sbAnim = wasm.wasm_get_sidebar_anim();
+        const drAnim = wasm.wasm_get_drawer_anim();
+        const fAnim = wasm.wasm_get_focus_anim();
+        const cDark = wasm.wasm_get_theme_color(0);
+        const cMid = wasm.wasm_get_theme_color(1);
+        const cGlow = wasm.wasm_get_theme_color(2);
+        const cBright = wasm.wasm_get_theme_color(3);
+
+        btnHome.classList.toggle("active", tab === 0 && wasm.wasm_get_sidebar() === 0);
+        btnApps.classList.toggle("active", tab === 1);
+        btnSb.classList.toggle("active", wasm.wasm_get_sidebar() === 1);
+
+        // 1. Render Rust GLSL Starlight Wave Wallpaper via WebGL
+        if (gl && prog) {
+          gl.viewport(0, 0, w, h);
+          gl.uniform2f(uRes, w, h);
+          gl.uniform1f(uTime, wasm.wasm_get_time());
+          gl.uniform1f(uDepth, depth);
+          const d = rgb(cDark), m = rgb(cMid), g = rgb(cGlow), b = rgb(cBright);
+          gl.uniform3f(uBgDark, d[0], d[1], d[2]);
+          gl.uniform3f(uBgMid, m[0], m[1], m[2]);
+          gl.uniform3f(uGlow, g[0], g[1], g[2]);
+          gl.uniform3f(uGlowBright, b[0], b[1], b[2]);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+
+        // 2. Render Interactive UI Overlay driven by Rust WASM state
+        ctx.clearRect(0, 0, w, h);
+        const s = h / 420;
+        const padX = 28 * s, padY = 20 * s;
+
+        // Top status bar
+        const dtNow = new Date();
+        const hhmm = String(dtNow.getHours()).padStart(2, "0") + ":" + String(dtNow.getMinutes()).padStart(2, "0");
+        ctx.font = `700 ${13 * s}px -apple-system,sans-serif`;
+        ctx.fillStyle = "rgba(255,255,255,0.88)";
+        ctx.fillText(hhmm, padX, padY + 12 * s);
+        ctx.font = `500 ${11.5 * s}px -apple-system,sans-serif`;
+        ctx.fillStyle = "rgba(255,255,255,0.68)";
+        ctx.fillText("CPU 38°C  RAM 5.8G", padX + 52 * s, padY + 12 * s);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "rgba(255,255,255,0.88)";
+        ctx.fillText("98%", w - padX, padY + 12 * s);
+        ctx.textAlign = "left";
+
+        hitRects = [];
+        if (drAnim < 0.5) {
+          // Home View
+          ctx.save();
+          ctx.globalAlpha = 1 - drAnim * 2;
+          ctx.font = `800 ${62 * s}px -apple-system,sans-serif`;
+          ctx.fillStyle = "#fff";
+          ctx.textAlign = "center";
+          ctx.fillText(hhmm, w * 0.5, h * 0.44);
+          ctx.font = `500 ${13 * s}px -apple-system,sans-serif`;
+          ctx.fillStyle = "rgba(255,255,255,0.72)";
+          ctx.fillText(HOME_APPS[foc % HOME_APPS.length].name, w * 0.5, h * 0.52);
+          ctx.textAlign = "left";
+
+          const smallSz = 66 * s, focSz = smallSz + (94 * s - smallSz) * fAnim, gap = 14 * s;
+          const baseY = h - 54 * s;
+          let cx = padX;
+          for (let i = 0; i < HOME_APPS.length; i++) {
+            const isFoc = (i === foc);
+            const sz = isFoc ? focSz : smallSz;
+            const ty = baseY - sz;
+            hitRects.push({ x: cx, y: ty, w: sz, h: sz, idx: i, kind: "home" });
+            ctx.fillStyle = HOME_APPS[i].col;
+            rr(cx, ty, sz, sz, 15 * s); ctx.fill();
+            ctx.strokeStyle = isFoc ? "#ffffff" : "rgba(255,255,255,0.22)";
+            ctx.lineWidth = (isFoc ? 2.6 : 1) * s;
+            rr(cx, ty, sz, sz, 15 * s); ctx.stroke();
+            drawGlyph(cx + sz * 0.5, ty + sz * 0.5, sz * 0.72, HOME_APPS[i].icon);
+            cx += sz + gap;
+          }
+
+          // Bottom drawer pill handle
+          const hw = 72 * s, hh = 18 * s, hx = w * 0.5 - hw * 0.5, hy = h - 26 * s;
+          handleRect = { x: hx - 16 * s, y: hy - 10 * s, w: hw + 32 * s, h: hh + 16 * s };
+          ctx.fillStyle = "rgba(30,41,59,0.75)";
+          rr(hx, hy, hw, hh, 9 * s); ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.85)";
+          ctx.beginPath(); ctx.moveTo(w * 0.5, hy - 7 * s); ctx.lineTo(w * 0.5 - 5 * s, hy - 2 * s); ctx.lineTo(w * 0.5 + 5 * s, hy - 2 * s); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        } else {
+          // Waterfall App Drawer View
+          ctx.save();
+          const p = (drAnim - 0.5) * 2;
+          ctx.globalAlpha = p;
+          const slideY = (1 - p) * 26 * s;
+          ctx.font = `700 ${15 * s}px -apple-system,sans-serif`;
+          ctx.fillStyle = "#fff";
+          ctx.fillText("All Apps", padX, padY + 42 * s + slideY);
+          const cols = 4, gap = 12 * s;
+          const cw = (w - padX * 2 - gap * (cols - 1)) / cols, ch = 66 * s;
+          const startY = padY + 60 * s + slideY;
+          for (let i = 0; i < DRAWER_APPS.length; i++) {
+            const r = Math.floor(i / cols), c = i % cols;
+            const x = padX + c * (cw + gap), y = startY + r * (ch + gap);
+            const isFoc = (i === foc);
+            hitRects.push({ x, y, w: cw, h: ch, idx: i, kind: "drawer" });
+            ctx.fillStyle = isFoc ? "rgba(33,52,84,0.96)" : "rgba(20,30,48,0.92)";
+            rr(x, y, cw, ch, 12 * s); ctx.fill();
+            ctx.strokeStyle = isFoc ? "#fff" : "rgba(255,255,255,0.16)";
+            ctx.lineWidth = (isFoc ? 2 : 1) * s;
+            rr(x, y, cw, ch, 12 * s); ctx.stroke();
+            ctx.fillStyle = DRAWER_APPS[i].col;
+            rr(x + cw - 52 * s, y + 11 * s, 42 * s, 42 * s, 10 * s); ctx.fill();
+            ctx.fillStyle = "#fff";
+            ctx.font = `700 ${12.5 * s}px -apple-system,sans-serif`;
+            ctx.fillText(DRAWER_APPS[i].name, x + 12 * s, y + 28 * s);
+            ctx.fillStyle = "rgba(255,255,255,0.62)";
+            ctx.font = `500 ${10.5 * s}px -apple-system,sans-serif`;
+            ctx.fillText(DRAWER_APPS[i].tag, x + 12 * s, y + 46 * s);
+          }
+          ctx.restore();
+        }
+
+        // 3. Quick Sidebar Overlay (Left or Right handed)
+        if (sbAnim > 0.01) {
+          ctx.fillStyle = `rgba(2,5,12,${0.48 * sbAnim})`;
+          ctx.fillRect(0, 0, w, h);
+          const sbW = 248 * s, isLeft = wasm.wasm_get_sidebar_left() === 1;
+          const sx = isLeft ? (-sbW + sbW * sbAnim) : (w - sbW * sbAnim);
+          sbRect = { x: sx, y: 0, w: sbW, h };
+          ctx.fillStyle = "rgba(7,10,16,0.94)";
+          ctx.fillRect(sx, 0, sbW, h);
+          ctx.fillStyle = hex(cBright);
+          ctx.fillRect(isLeft ? sx + sbW - 1.5 * s : sx, 0, 1.5 * s, h);
+
+          ctx.font = `800 ${16 * s}px -apple-system,sans-serif`;
+          ctx.fillStyle = hex(cBright);
+          ctx.fillText("GameDeck", sx + 18 * s, 32 * s);
+          ctx.font = `500 ${10 * s}px -apple-system,sans-serif`;
+          ctx.fillStyle = "rgba(255,255,255,0.55)";
+          ctx.fillText("v2.1 · RUST CORE", sx + 18 * s, 46 * s);
+
+          // Brightness & Volume sliders
+          const bri = wasm.wasm_get_brightness(), vol = wasm.wasm_get_volume();
+          sbBriRect = { x: sx + 18 * s, y: 74 * s, w: sbW - 36 * s, h: 36 * s };
+          sbVolRect = { x: sx + 18 * s, y: 124 * s, w: sbW - 36 * s, h: 36 * s };
+          sbSideRect = { x: sx + 18 * s, y: 184 * s, w: sbW - 36 * s, h: 36 * s };
+
+          [[sbBriRect, "Brightness", bri], [sbVolRect, "Volume", vol]].forEach(([rect, lbl, val]) => {
+            ctx.font = `600 ${12 * s}px -apple-system,sans-serif`;
+            ctx.fillStyle = "#e2e8f0"; ctx.fillText(lbl, rect.x, rect.y + 12 * s);
+            ctx.textAlign = "right"; ctx.fillStyle = hex(cBright); ctx.fillText(val + "%", rect.x + rect.w, rect.y + 12 * s); ctx.textAlign = "left";
+            ctx.fillStyle = "rgba(255,255,255,0.16)"; rr(rect.x, rect.y + 22 * s, rect.w, 5 * s, 3 * s); ctx.fill();
+            ctx.fillStyle = hex(cGlow); rr(rect.x, rect.y + 22 * s, rect.w * (val / 100), 5 * s, 3 * s); ctx.fill();
+          });
+
+          ctx.fillStyle = "rgba(255,255,255,0.08)"; rr(sbSideRect.x, sbSideRect.y, sbSideRect.w, sbSideRect.h, 8 * s); ctx.fill();
+          ctx.font = `600 ${12 * s}px -apple-system,sans-serif`;
+          ctx.fillStyle = "#fff";
+          ctx.fillText(isLeft ? "Side: Left  ⇄" : "Side: Right  ⇄", sbSideRect.x + 12 * s, sbSideRect.y + 22 * s);
+        } else {
+          sbRect = null;
+        }
+
+        // Brightness simulation tint
+        const dim = (100 - wasm.wasm_get_brightness()) * 0.0055;
+        if (dim > 0.01) { ctx.fillStyle = `rgba(0,0,0,${dim})`; ctx.fillRect(0, 0, w, h); }
+
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+
+      function toCanvasCoords(ev) {
+        const rect = uiCanvas.getBoundingClientRect();
+        return {
+          x: (ev.clientX - rect.left) * (uiCanvas.width / rect.width),
+          y: (ev.clientY - rect.top) * (uiCanvas.height / rect.height)
+        };
+      }
+      function hit(r, pt) { return r && pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h; }
+
+      uiCanvas.addEventListener("pointerdown", ev => { dragStartY = ev.clientY; box.focus(); });
+      uiCanvas.addEventListener("pointerup", ev => {
+        const dy = dragStartY !== null ? (ev.clientY - dragStartY) : 0;
+        dragStartY = null;
+        if (Math.abs(dy) > 36) {
+          if (dy < -36) wasm.wasm_set_tab(1);
+          else if (wasm.wasm_get_tab() === 1) wasm.wasm_set_tab(0);
+          else wasm.wasm_toggle_sidebar();
+          return;
+        }
+        const pt = toCanvasCoords(ev);
+        if (sbRect) {
+          if (!hit(sbRect, pt)) { wasm.wasm_toggle_sidebar(); return; }
+          if (hit(sbBriRect, pt)) { wasm.wasm_adj_brightness(pt.x < sbBriRect.x + sbBriRect.w * 0.5 ? -10 : 10); return; }
+          if (hit(sbVolRect, pt)) { wasm.wasm_adj_volume(pt.x < sbVolRect.x + sbVolRect.w * 0.5 ? -10 : 10); return; }
+          if (hit(sbSideRect, pt)) { wasm.wasm_toggle_sidebar_side(); return; }
+          return;
+        }
+        if (wasm.wasm_get_tab() === 0 && hit(handleRect, pt)) { wasm.wasm_set_tab(1); return; }
+        for (const r of hitRects) {
+          if (hit(r, pt)) {
+            if (r.kind === "home" && r.idx === 5) wasm.wasm_set_tab(1);
+            else if (r.kind === "home" && r.idx === 0) wasm.wasm_toggle_sidebar();
+            else wasm.wasm_set_focus(r.idx);
+            return;
+          }
+        }
+      });
+
+      box.addEventListener("keydown", ev => {
+        const map = { ArrowLeft: 1, ArrowRight: 2, ArrowUp: 3, ArrowDown: 4, Enter: 5, Escape: 6, KeyR: 7 };
+        if (map[ev.code]) { ev.preventDefault(); wasm.wasm_input(map[ev.code]); }
+      });
+      btnHome.addEventListener("click", () => { if (wasm.wasm_get_sidebar()) wasm.wasm_toggle_sidebar(); wasm.wasm_set_tab(0); });
+      btnApps.addEventListener("click", () => wasm.wasm_set_tab(1));
+      btnSb.addEventListener("click", () => wasm.wasm_toggle_sidebar());
     })();
   </script>
 </body>
