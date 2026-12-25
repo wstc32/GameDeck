@@ -600,24 +600,98 @@ public class MainActivity extends Activity implements LauncherView.Listener {
             }
         } catch (Throwable ignored) {}
 
-        // 2. 直接渲染纯净原版系统高清图标，零套壳开销
+        // 2. 强制优先提取 APK 内最高密度 (XXXHDPI / 640dpi) 原生图标，解决平板/电视默认只加载低清 hdpi 图标的问题
         ResolveInfo ri;
         synchronized (resolveMap) { ri = resolveMap.get(pkg); }
         if (ri == null) return null;
         try {
-            return drawableToBitmap(ri.loadIcon(getPackageManager()), iconPx);
+            PackageManager pm = getPackageManager();
+            Drawable d = loadHighestDensityIcon(pm, ri);
+            return drawableToBitmap(d, iconPx);
         } catch (Throwable ignored) {
             return null;
         }
     }
 
+    private static Drawable loadHighestDensityIcon(PackageManager pm, ResolveInfo ri) {
+        try {
+            int iconRes = ri.getIconResource();
+            if (iconRes != 0 && ri.activityInfo != null && ri.activityInfo.applicationInfo != null) {
+                android.content.res.Resources res = pm.getResourcesForApplication(ri.activityInfo.applicationInfo);
+                if (Build.VERSION.SDK_INT >= 21) {
+                    Drawable hi = res.getDrawableForDensity(iconRes, android.util.DisplayMetrics.DENSITY_XXXHIGH, null);
+                    if (hi != null) return hi;
+                } else {
+                    @SuppressWarnings("deprecation")
+                    Drawable hi = res.getDrawableForDensity(iconRes, android.util.DisplayMetrics.DENSITY_XXHIGH);
+                    if (hi != null) return hi;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return ri.loadIcon(pm);
+    }
+
     private static Bitmap drawableToBitmap(Drawable d, int size) {
         if (d == null) return null;
+        // 针对古老低清位图 (如 48px/72px 老游戏图标上大屏被硬拉糊成马赛克):
+        // 若原生分辨率明显低于目标渲染尺寸，自动限制最大放大倍率为 1.45x 并以取色高级底板居中衬托！
+        int iw = d.getIntrinsicWidth();
+        int ih = d.getIntrinsicHeight();
+        boolean isRasterLowRes = (d instanceof android.graphics.drawable.BitmapDrawable)
+                && iw > 0 && ih > 0 && Math.max(iw, ih) < (int) (size * 0.65f);
+
         Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
-        d.setBounds(0, 0, size, size);
-        d.draw(c);
+        if (isRasterLowRes) {
+            Bitmap src = ((android.graphics.drawable.BitmapDrawable) d).getBitmap();
+            int bgCol = extractSoftBackdropColor(src);
+            android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
+            p.setColor(bgCol);
+            c.drawRect(0, 0, size, size, p);
+            int maxDraw = Math.min((int) (size * 0.78f), (int) (Math.max(iw, ih) * 1.45f));
+            int drawW = Math.max(24, maxDraw);
+            int drawH = Math.max(24, (int) (drawW * ((float) ih / Math.max(1, iw))));
+            if (drawH > maxDraw) {
+                drawH = maxDraw;
+                drawW = Math.max(24, (int) (drawH * ((float) iw / Math.max(1, ih))));
+            }
+            int l = (size - drawW) / 2;
+            int t = (size - drawH) / 2;
+            d.setBounds(l, t, l + drawW, t + drawH);
+            d.setFilterBitmap(true);
+            d.draw(c);
+        } else {
+            d.setBounds(0, 0, size, size);
+            d.draw(c);
+        }
         return bmp;
+    }
+
+    private static int extractSoftBackdropColor(Bitmap src) {
+        if (src == null || src.isRecycled()) return 0xFF182235;
+        try {
+            int w = src.getWidth(), h = src.getHeight();
+            long rSum = 0, gSum = 0, bSum = 0, cnt = 0;
+            int stepX = Math.max(1, w / 8), stepY = Math.max(1, h / 8);
+            for (int y = 0; y < h; y += stepY) {
+                for (int x = 0; x < w; x += stepX) {
+                    int px = src.getPixel(x, y);
+                    if (((px >>> 24) & 0xFF) < 120) continue;
+                    rSum += (px >> 16) & 0xFF;
+                    gSum += (px >> 8) & 0xFF;
+                    bSum += px & 0xFF;
+                    cnt++;
+                }
+            }
+            if (cnt == 0) return 0xFF182235;
+            // 降亮度 38% 形成高级柔和深色衬底，突出前景原图标清晰边缘
+            int r = (int) ((rSum / cnt) * 0.42f);
+            int g = (int) ((gSum / cnt) * 0.42f);
+            int b = (int) ((bSum / cnt) * 0.42f);
+            return 0xFF000000 | (r << 16) | (g << 8) | b;
+        } catch (Throwable ignored) {
+            return 0xFF182235;
+        }
     }
 
     private void refreshUi() {
