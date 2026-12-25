@@ -26,14 +26,16 @@ void main(){
   col += uGlow * (exp(-length((p-vec2(0.5,0.74))*vec2(1.1,2.8))*2.6)*0.32);
   float arch = -sin(clamp(p.x,0.0,1.0)*3.14159)*0.09*uDepth;
   float boost = 1.0 + 0.48*uDepth;
-  float pxScale = clamp(720.0 / max(uRes.y, 360.0), 0.45, 1.25);
-  for(int i=0;i<5;i++){
+  float pxScale = clamp(uRes.y / 720.0, 0.75, 2.8);
+  for(int i=0;i<6;i++){
     float fi = float(i);
-    float y0 = 0.65 + fi*0.04 + arch;
-    float wv = sin(p.x*(4.4+fi*0.42)+uTime*(0.62+fi*0.10)+fi*1.1)*(0.036*boost)
-             + cos(p.x*8.2-uTime*(0.42+fi*0.06)+fi*1.7)*(0.013*boost);
+    float y0 = 0.58 + fi*0.048 + arch;
+    float wv = sin(p.x*(3.8+fi*0.36)+uTime*(0.55+fi*0.09)+fi*1.15)*(0.034*boost)
+             + cos(p.x*7.4-uTime*(0.35+fi*0.05)+fi*1.8)*(0.011*boost);
     float d = abs(p.y - (y0 + wv));
-    col += uGlow*(exp(-d*22.0)*0.105) + mix(uGlow,uGlowBright,0.68)*(exp(-d*(145.0*pxScale))*0.36);
+    float halo = 0.045 / (1.0 + (d*95.0)*(d*95.0));
+    float core = 0.58 / (1.0 + (d*340.0*pxScale)*(d*340.0*pxScale));
+    col += uGlow*halo + mix(uGlowBright,vec3(1.0),0.42)*core;
   }
   vec2 grid = vec2(p.x*13.0*aspect + uTime*0.35, p.y*13.0);
   vec2 id = floor(grid);

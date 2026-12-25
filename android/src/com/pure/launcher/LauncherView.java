@@ -368,7 +368,7 @@ public class LauncherView extends View {
     private Bitmap waveLayerA = null;         // 远景舒朗轻纱 + 独立细光丝 (960x240)
     private Bitmap waveLayerB = null;         // 近景飘逸单波高光丝 (960x240，与 A 反向视差零粘连)
     private int lastStaticW = 0, lastStaticH = 0, lastStaticTheme = -1;
-    // 极速低开销 AGSL 着色器：用有理衰减替代昂贵 exp()，在 Mali-G57 等入门 GPU 上提速 5 倍
+    // 根根分明光纤级 AGSL 着色器：极低底雾 + 7 根独立纤细锐利光丝，绝不糊成一团
     private static final String AGSL_STAR_WAVE =
             "uniform float2 uRes;\n" +
             "uniform float uTime;\n" +
@@ -393,20 +393,21 @@ public class LauncherView extends View {
             "  float gradY = smoothstep(0.0, 0.72, p.y) * (1.0 - smoothstep(0.76, 1.05, p.y));\n" +
             "  float3 col = mix(uBgDark, uBgMid, gradY);\n" +
             "  float2 dtl = (uv - float2(0.14, 0.14)) * float2(1.4, 1.8);\n" +
-            "  col += uGlow * (0.20 / (1.0 + dot(dtl, dtl) * 5.0));\n" +
-            "  float2 dhz = (p - float2(0.5, 0.74)) * float2(1.1, 2.8);\n" +
-            "  col += uGlow * (0.30 / (1.0 + dot(dhz, dhz) * 6.5));\n" +
+            "  col += uGlow * (0.16 / (1.0 + dot(dtl, dtl) * 5.5));\n" +
+            "  float2 dhz = (p - float2(0.5, 0.74)) * float2(1.1, 3.0);\n" +
+            "  col += uGlow * (0.20 / (1.0 + dot(dhz, dhz) * 7.5));\n" +
             "  float arch = -sin(clamp(p.x, 0.0, 1.0) * 3.14159) * 0.09 * uDepth;\n" +
-            "  float boost = 1.0 + 0.48 * uDepth;\n" +
-            "  float pxScale = clamp(720.0 / max(uRes.y, 240.0), 0.25, 1.25);\n" +
-            "  for (int i = 0; i < 4; i++) {\n" +
+            "  float boost = 1.0 + 0.45 * uDepth;\n" +
+            "  float pxScale = clamp(uRes.y / 720.0, 0.75, 2.8);\n" +
+            "  for (int i = 0; i < 6; i++) {\n" +
             "    float fi = float(i);\n" +
-            "    float y0 = 0.66 + fi * 0.048 + arch;\n" +
-            "    float wv = sin(p.x * (4.4 + fi * 0.45) + uTime * (0.62 + fi * 0.11) + fi * 1.2) * (0.036 * boost);\n" +
+            "    float y0 = 0.58 + fi * 0.048 + arch;\n" +
+            "    float wv = sin(p.x * (3.8 + fi * 0.36) + uTime * (0.55 + fi * 0.09) + fi * 1.15) * (0.034 * boost)\n" +
+            "             + cos(p.x * 7.4 - uTime * (0.35 + fi * 0.05) + fi * 1.8) * (0.011 * boost);\n" +
             "    float d = abs(p.y - (y0 + wv));\n" +
-            "    float r1 = d * 18.0;\n" +
-            "    float r2 = d * (120.0 * pxScale);\n" +
-            "    col += uGlow * (0.11 / (1.0 + r1 * r1)) + mix(uGlow, uGlowBright, 0.68) * (0.38 / (1.0 + r2 * r2));\n" +
+            "    float halo = 0.045 / (1.0 + (d * 95.0) * (d * 95.0));\n" +
+            "    float core = 0.58 / (1.0 + (d * 340.0 * pxScale) * (d * 340.0 * pxScale));\n" +
+            "    col += uGlow * halo + mix(uGlowBright, float3(1.0), 0.42) * core;\n" +
             "  }\n" +
             "  float2 starUv = float2(p.x * 13.0 * aspect + uTime * 0.35, p.y * 13.0);\n" +
             "  float2 id = floor(starUv);\n" +
@@ -416,8 +417,8 @@ public class LauncherView extends View {
             "    float2 offs = float2(fract(rnd * 17.3) - 0.5, fract(rnd * 31.7) - 0.5) * 0.36;\n" +
             "    float dist = length(gv - offs);\n" +
             "    float tw = 0.50 + 0.50 * sin(uTime * 2.2 + rnd * 25.0);\n" +
-            "    float h = smoothstep(0.28, 0.0, dist);\n" +
-            "    col += mix(uGlowBright, float3(1.0), 0.72) * (smoothstep(0.075, 0.0, dist) * tw + h * h * 0.20 * tw);\n" +
+            "    float h = smoothstep(0.24, 0.0, dist);\n" +
+            "    col += mix(uGlowBright, float3(1.0), 0.75) * (smoothstep(0.068, 0.0, dist) * tw + h * h * 0.14 * tw);\n" +
             "  }\n" +
             "  col += (ign(fragCoord) - 0.5) / 255.0;\n" +
             "  return half4(clamp(col, 0.0, 1.0), 1.0);\n" +
@@ -1368,20 +1369,25 @@ public class LauncherView extends View {
                     new float[]{0f, 0.42f, 1f}, Shader.TileMode.CLAMP));
             bc.drawRect(0, 0, cw, ch, bp);
 
-            // 预渲染两张独立 960x240 高清无缝周期 (2*PI) 丝绸光丝纹理：
-            // 仅勾勒单边主曲线 + 极轻柔极光薄纱，彻底杜绝闭环双粗线粘成一坨！
-            int sw = 960, sh = 240;
+            // 预渲染两张独立 1280x280 超清「根根分明」光纤曲线纹理 (彻底去掉发白雾带，保留清晰深空缝隙！)
+            int sw = 1280, sh = 280;
             if (waveLayerA != null && !waveLayerA.isRecycled()) waveLayerA.recycle();
             if (waveLayerB != null && !waveLayerB.isRecycled()) waveLayerB.recycle();
             waveLayerA = Bitmap.createBitmap(sw, sh, Bitmap.Config.ARGB_8888);
             waveLayerB = Bitmap.createBitmap(sw, sh, Bitmap.Config.ARGB_8888);
 
-            // 层 A: 远景两条疏朗错开的轻纱与细丝
-            drawElegantWaveRibbon(new Canvas(waveLayerA), sw, sh, sh * 0.34f, sh * 0.13f, sh * 0.035f, 0.0f, 34f, 0x26, 0x88, 1.15f);
-            drawElegantWaveRibbon(new Canvas(waveLayerA), sw, sh, sh * 0.64f, sh * 0.11f, sh * 0.030f, 2.35f, 28f, 0x1E, 0x62, 0.95f);
+            // 层 A: 4 根清晰疏朗、间距分明的纤细光纤丝
+            Canvas ca = new Canvas(waveLayerA);
+            drawCrispFiberLine(ca, sw, sh, sh * 0.24f, sh * 0.11f, sh * 0.028f, 0.00f, 1.05f, 0xA8);
+            drawCrispFiberLine(ca, sw, sh, sh * 0.42f, sh * 0.13f, sh * 0.032f, 1.45f, 1.35f, 0xDC);
+            drawCrispFiberLine(ca, sw, sh, sh * 0.62f, sh * 0.10f, sh * 0.025f, 2.95f, 0.95f, 0x8E);
+            drawCrispFiberLine(ca, sw, sh, sh * 0.80f, sh * 0.09f, sh * 0.022f, 4.40f, 1.15f, 0xB4);
 
-            // 层 B: 近景单条飘逸大弧度高光主丝，通透呼吸不粘连
-            drawElegantWaveRibbon(new Canvas(waveLayerB), sw, sh, sh * 0.50f, sh * 0.15f, sh * 0.040f, 4.15f, 40f, 0x2C, 0xB8, 1.35f);
+            // 层 B: 3 根反向交错飘动的晶莹主光丝，与层 A 交织出根根分明的立体层次
+            Canvas cb = new Canvas(waveLayerB);
+            drawCrispFiberLine(cb, sw, sh, sh * 0.32f, sh * 0.14f, sh * 0.034f, 0.85f, 1.25f, 0xC8);
+            drawCrispFiberLine(cb, sw, sh, sh * 0.54f, sh * 0.15f, sh * 0.038f, 2.65f, 1.50f, 0xEE);
+            drawCrispFiberLine(cb, sw, sh, sh * 0.74f, sh * 0.11f, sh * 0.026f, 4.95f, 1.00f, 0x98);
 
             lastStaticW = w; lastStaticH = h; lastStaticTheme = themeIndex;
         } catch (Throwable ignored) {
@@ -1391,50 +1397,38 @@ public class LauncherView extends View {
         }
     }
 
-    /** 绘制单根优雅丝绸流光：柔光羽化薄纱 + 仅顶部单根纤细高光曲线，零粗边粘连 */
-    private void drawElegantWaveRibbon(Canvas c, int sw, int sh, float yBase, float amp1, float amp2,
-                                       float phase, float veilDepth, int veilAlpha, int lineAlpha, float strokePx) {
+    /** 绘制单根「根根分明」晶莹光纤曲线：仅 2px 窄主题光晕 + 1px 锐利白芯，零脏雾粘连 */
+    private void drawCrispFiberLine(Canvas c, int sw, int sh, float yBase, float amp1, float amp2,
+                                    float phase, float corePx, int alpha) {
         Paint wp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
-        Path topCurve = new Path();
-        Path veil = new Path();
-        int steps = 96;
+        wp.setStyle(Paint.Style.STROKE);
+        wp.setStrokeCap(Paint.Cap.ROUND);
+        wp.setStrokeJoin(Paint.Join.ROUND);
+
+        Path curve = new Path();
+        int steps = 128;
         for (int i = 0; i <= steps; i++) {
             float u = (float) i / steps;
             float x = u * sw;
             float y = yBase + (float) Math.sin(u * 6.283185f + phase) * amp1
-                    + (float) Math.cos(u * 12.56637f - phase * 0.8f) * amp2;
-            if (i == 0) { topCurve.moveTo(x, y); veil.moveTo(x, y); }
-            else { topCurve.lineTo(x, y); veil.lineTo(x, y); }
+                    + (float) Math.cos(u * 12.56637f - phase * 0.75f) * amp2;
+            if (i == 0) curve.moveTo(x, y); else curve.lineTo(x, y);
         }
-        for (int i = steps; i >= 0; i--) {
-            float u = (float) i / steps;
-            float x = u * sw;
-            float y = yBase + (float) Math.sin(u * 6.283185f + phase) * amp1
-                    + (float) Math.cos(u * 12.56637f - phase * 0.8f) * amp2;
-            float taper = 0.30f + 0.70f * (float) Math.abs(Math.sin(u * 3.14159f + phase * 0.5f));
-            veil.lineTo(x, y + veilDepth * taper);
-        }
-        veil.close();
 
-        // 1. 极轻柔极光薄纱 (绝不发白发糊)
-        wp.setStyle(Paint.Style.FILL);
-        wp.setShader(new LinearGradient(0, yBase - amp1, 0, yBase + amp1 + veilDepth,
-                new int[]{0x00000000, (veilAlpha << 24) | glowRgb, 0x00000000},
-                new float[]{0f, 0.38f, 1f}, Shader.TileMode.CLAMP));
-        c.drawPath(veil, wp);
+        // 1. 极窄柔和主题色微晕 (宽度克制，绝不漫过相邻线条)
+        wp.setStrokeWidth(corePx * 3.0f);
+        wp.setColor(((alpha / 6) << 24) | glowRgb);
+        c.drawPath(curve, wp);
 
-        // 2. 柔光外晕 (仅沿主曲线单线轻扫)
-        wp.setShader(null);
-        wp.setStyle(Paint.Style.STROKE);
-        wp.setStrokeCap(Paint.Cap.ROUND);
-        wp.setStrokeWidth(strokePx * 4.2f);
-        wp.setColor(((veilAlpha / 2) << 24) | glowRgb);
-        c.drawPath(topCurve, wp);
+        // 2. 清晰主题色亮线
+        wp.setStrokeWidth(corePx * 1.35f);
+        wp.setColor(((alpha * 3 / 4) << 24) | glowBright);
+        c.drawPath(curve, wp);
 
-        // 3. 晶莹纤细主光丝 (单根清晰锐利，绝不双边粗线粘连)
-        wp.setStrokeWidth(strokePx);
-        wp.setColor((lineAlpha << 24) | glowBright);
-        c.drawPath(topCurve, wp);
+        // 3. 极细纯白高光丝芯 (根根分明的关键！)
+        wp.setStrokeWidth(Math.max(0.75f, corePx * 0.62f));
+        wp.setColor((alpha << 24) | 0xFFFFFF);
+        c.drawPath(curve, wp);
     }
 
     @SuppressWarnings("NewApi")
