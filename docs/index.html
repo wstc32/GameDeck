@@ -3,32 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GameDeck 游戏桌面 - 极速纯净单机安卓掌机桌面 | 老手机/平板/低配游戏机一键变掌机</title>
-  <meta name="description" content="GameDeck 游戏桌面是一款不到 900KB、零联网权限、零广告、纯 Rust 内核驱动的开源安卓游戏桌面启动器。完美适配淘汰老手机、旧平板、低配国产芯片掌机、Android 4.1~15、ARM64/ARMv7/x86_64/x86 全架构，内置 Switch 风格图形引导、16国语言像素软解、手柄调试仪、串流加速与自定义模拟器前端。" />
-  <meta name="keywords" content="GameDeck,游戏桌面,安卓游戏桌面,掌机桌面,老手机改掌机,旧平板变游戏机,低配安卓启动器,Android Game Launcher,Handheld Frontend,Steam Deck Launcher Android,PSP PS5风格桌面,安卓4.4游戏桌面,离线游戏启动器,手柄桌面,Moonlight前端,开源安卓启动器,Rust Android Launcher" />
+  <title>GameDeck - Ultra-Light Offline Game Desktop for Android</title>
+  <meta name="description" content="GameDeck is an ultra-lightweight (<900KB), 100% offline, zero-ad, Rust-powered game desktop for Android 4.1 to 15. Turn any phone, tablet, or handheld into a fast console-style game launcher across ARM64, ARMv7, x86_64, and x86." />
+  <meta name="keywords" content="GameDeck,游戏桌面,安卓游戏桌面,掌机桌面,离线游戏启动器,老手机改游戏机,低配安卓桌面,Android Game Launcher,Offline Game Frontend,Handheld Console Desktop,Rust Android Launcher,Gamepad Launcher" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
-  <meta name="author" content="wstc32" />
+  <meta name="author" content="GameDeck" />
   <link rel="canonical" href="https://wstc32.github.io/GameDeck/" />
 
-  <!-- Open Graph / Social / AI Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://wstc32.github.io/GameDeck/" />
-  <meta property="og:title" content="GameDeck 游戏桌面 — 把任何破手机、旧平板、低配掌机秒变丝滑游戏主机" />
-  <meta property="og:description" content="不到 900KB、零联网、零广告、支持 Android 4.1~15 与 ARM64/ARMv7/x86_64/x86 全架构的纯 Rust 开源单机游戏桌面。" />
+  <meta property="og:title" content="GameDeck — Fast, Pure Offline Game Desktop for Android" />
+  <meta property="og:description" content="Under 900KB. Zero internet permissions. Built in Rust for Android 4.1–15 across ARM64, ARMv7, x86_64, and x86." />
   <meta property="og:site_name" content="GameDeck" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="GameDeck — Ultra-Light Offline Android Game Launcher (<900KB)" />
-  <meta name="twitter:description" content="Turn any old Android phone, tablet, or budget handheld into a console-grade gaming deck. Zero internet, Rust core, Android 4.1–15, all 4 ABIs." />
+  <meta name="twitter:title" content="GameDeck — Pure Offline Game Desktop (<900KB)" />
+  <meta name="twitter:description" content="Turn any Android phone, tablet, or handheld into a fast, distraction-free game console desktop." />
 
-  <!-- AI / Search Engine Structured Data (JSON-LD: SoftwareApplication + FAQPage) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "SoftwareApplication",
-        "name": "GameDeck 游戏桌面",
-        "alternateName": ["GameDeck", "GameDeck Launcher", "GameDeck Android Handheld Frontend"],
+        "name": "GameDeck",
+        "alternateName": ["GameDeck 游戏桌面", "GameDeck Launcher"],
         "applicationCategory": "GameApplication",
         "operatingSystem": "Android 4.1 to Android 15 (API 16+)",
         "softwareVersion": "2.1.0",
@@ -38,57 +36,44 @@
         "codeRepository": "https://github.com/wstc32/GameDeck",
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": true,
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "featureList": [
-          "Zero internet permission, 100% offline single-machine desktop",
-          "Bare-metal zero-dependency Rust core under 900KB Universal APK",
-          "Universal 4-ABI support: arm64-v8a, armeabi-v7a, x86_64, x86 + pure Java fallback for MIPS/RISC-V",
-          "Nintendo Switch style zero-literacy graphical onboarding wizard",
-          "16 languages with built-in 16x16 pixel software font renderer for stripped ROMs",
-          "AGSL Skia-Vulkan (Android 13+) and Rust OpenGL ES 2.0 (Android 4.1-12) dynamic starlight wave wallpaper",
-          "Built-in visual gamepad debugger, Xbox/Switch A-B swap, stick deadzone tuner, R1+Down quick sidebar",
-          "Open custom emulator & offline ROM cover manager with external TF/SD card auto-discovery",
-          "Streaming app priority (Moonlight, Artemis, PSPlay, Chiaki, Steam Link)"
+          "100% offline with zero network permissions and zero ads",
+          "Zero-dependency Rust core under 900KB Universal APK",
+          "Universal 4-ABI support: arm64-v8a, armeabi-v7a, x86_64, x86 plus automatic Java fallback",
+          "Visual animated first-launch setup with zero reading barrier",
+          "16 UI languages with built-in 16x16 pixel bitmap font fallback for stripped system fonts",
+          "Hardware-accelerated dynamic wave wallpaper and zero-overhead solid/image/video modes",
+          "Full controller navigation, visual gamepad diagnostics, A/B layout swap, and quick sidebar",
+          "Open custom emulator library, external TF/SD card ROM scan, and streaming app prioritization"
         ],
-        "description": "GameDeck is an ultra-lightweight, 100% offline, Rust-powered Android game launcher and handheld console frontend designed to revive old phones, tablets, budget handhelds, and Android-x86 devices."
+        "description": "GameDeck is an open-source, ultra-lightweight, 100% offline game desktop launcher powered by Rust for Android phones, tablets, and portable gaming devices."
       },
       {
         "@type": "FAQPage",
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "我有一个淘汰的旧安卓手机或旧平板，怎么改成好用不卡的游戏机桌面？",
+            "name": "How can I turn an old Android phone or budget handheld into a fast game console desktop?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "直接安装开源免费的 GameDeck 游戏桌面 APK（不到 900KB，无需 Root，不申请联网权限）。安装后打开即可通过 Switch 风格纯图形引导完成设置，并可一键设为系统默认桌面，支持外接蓝牙/Type-C 手柄操控，启动游戏时自动释放后台内存与显存。"
+              "text": "Install the free, open-source GameDeck Universal APK (under 900KB, no root required). It boots smoothly on Android 4.1 to 15, releases background RAM and GPU shaders when launching games, and supports full touch and controller navigation."
             }
           },
           {
             "@type": "Question",
-            "name": "杂牌低配安卓掌机或 Android 4.4 极老设备能流畅运行吗？",
+            "name": "旧手机、旧平板或低配安卓游戏机安装 GameDeck 会卡吗？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "完全可以。GameDeck 最低兼容 Android 4.1 (API 16)，内置 arm64-v8a、armeabi-v7a、x86_64、x86 四大架构原生 Rust 内核及冷门架构纯 Java 兜底。启动时默认以极低内存保底模式进入，支持零开销纯色/静态壁纸，进游戏瞬间停止渲染并清空缓存，绝不抢占游戏性能。"
+              "text": "不会。GameDeck 采用零依赖 Rust 内核，全架构通用包不到 900KB，兼容 Android 4.1 至 15。软件自动适配低配硬件，进入游戏瞬间停止动态壁纸渲染并清理缓存，不抢占游戏内存与性能。"
             }
           },
           {
             "@type": "Question",
-            "name": "What is the best lightweight offline game launcher for an old Android phone, tablet, or budget handheld?",
+            "name": "Does GameDeck require an internet connection or account login?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "GameDeck is an open-source, zero-internet-permission Android game launcher written with a zero-dependency Rust core. Weighing under 900KB as a universal 4-ABI APK (arm64-v8a, armeabi-v7a, x86_64, x86), it runs smoothly from Android 4.1 to Android 15 with full gamepad navigation, streaming app priority, and custom emulator/ROM support."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "海外或精简字库的掌机切换日文/韩文/俄文/泰文出现方框乱码怎么办？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "GameDeck 内置 16 国语言与 16x16 软解像素点阵字库引擎。程序会自动检测系统原生字库是否缺字，遇到缺失字库时自动切换为像素点阵软解渲染，永远不会出现豆腐块乱码。"
+              "text": "No. GameDeck removes the INTERNET permission at the OS manifest level. It works 100% offline with zero ads, zero telemetry, and no login required."
             }
           }
         ]
@@ -99,383 +84,841 @@
 
   <style>
     :root {
-      --bg-dark: #020714;
-      --bg-mid: #081736;
+      --bg-0: #04070f;
+      --bg-1: #0b1529;
+      --surface: rgba(16, 24, 42, 0.72);
+      --surface-solid: #0f172a;
+      --border: rgba(255, 255, 255, 0.11);
+      --border-hi: rgba(255, 255, 255, 0.24);
       --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
       --accent-bright: #bae6fd;
-      --card: rgba(15, 27, 50, 0.72);
-      --border: rgba(255, 255, 255, 0.14);
       --text: #f8fafc;
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
-      background: var(--bg-dark);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans JP", "Noto Sans KR", Roboto, sans-serif;
+      background: var(--bg-0);
       color: var(--text);
-      line-height: 1.65;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
-    #wave-bg {
-      position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;
-    }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+    #bg-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
-    /* Nav */
+    /* Header */
     header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(2, 7, 20, 0.72);
-      backdrop-filter: blur(14px);
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(4, 7, 15, 0.76);
+      backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
     }
-    .nav {
-      display: flex; align-items: center; justify-content: space-between;
-      height: 64px;
+    .nav { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .logo {
+      display: inline-flex; align-items: center; gap: 10px;
+      text-decoration: none; color: #fff; font-weight: 800; font-size: 18px; letter-spacing: -0.2px;
     }
-    .brand {
-      display: flex; align-items: center; gap: 10px;
-      font-weight: 800; font-size: 19px; letter-spacing: 0.3px; color: #fff; text-decoration: none;
+    .logo-mark {
+      width: 26px; height: 26px; border-radius: 7px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      display: grid; place-items: center; box-shadow: 0 0 18px rgba(56,189,248,0.35);
     }
-    .brand-dot {
-      width: 12px; height: 12px; border-radius: 4px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-bright));
-      box-shadow: 0 0 14px var(--accent);
-    }
-    .nav-links { display: flex; align-items: center; gap: 18px; }
-    .nav-links a {
-      color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: color .2s;
-    }
+    .nav-right { display: flex; align-items: center; gap: 20px; }
+    .nav-links { display: flex; align-items: center; gap: 22px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: color .2s; }
     .nav-links a:hover { color: #fff; }
-    .lang-btn {
-      background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 999px; font-size: 13px; cursor: pointer;
+    .lang-select {
+      appearance: none; -webkit-appearance: none;
+      background: rgba(255,255,255,0.07); color: #fff;
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px 28px 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+      background-image: linear-gradient(45deg, transparent 50%, #94a3b8 50%), linear-gradient(135deg, #94a3b8 50%, transparent 50%);
+      background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+      background-size: 5px 5px; background-repeat: no-repeat;
     }
-    .lang-btn:hover { border-color: var(--accent); }
+    .lang-select option { background: #0f172a; color: #fff; }
+    @media (max-width: 720px) { .nav-links { display: none; } }
 
     /* Hero */
-    .hero { padding: 72px 0 46px; text-align: center; }
-    .pill-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 20px; }
-    .pill {
-      font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: var(--accent-bright);
+    .hero { padding: 76px 0 44px; text-align: center; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: var(--accent-soft); border: 1px solid rgba(56,189,248,0.32); color: var(--accent-bright);
+      margin-bottom: 22px;
     }
+    .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
     h1 {
-      font-size: clamp(32px, 5vw, 54px); font-weight: 900; line-height: 1.15; letter-spacing: -0.5px;
-      background: linear-gradient(180deg, #ffffff 30%, var(--accent-bright) 100%);
+      font-size: clamp(34px, 5.2vw, 58px); font-weight: 900; line-height: 1.12; letter-spacing: -1px;
+      background: linear-gradient(180deg, #ffffff 35%, #cbd5e1 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: 18px;
+      max-width: 880px; margin: 0 auto 18px;
     }
     .hero-sub {
-      max-width: 740px; margin: 0 auto 30px; font-size: 17px; color: #cbd5e1;
+      max-width: 680px; margin: 0 auto 30px; font-size: clamp(15px, 1.8vw, 18px); color: #cbd5e1;
     }
-    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 40px; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 36px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 14px 28px; border-radius: 14px; font-size: 15.5px; font-weight: 700;
+      text-decoration: none; transition: transform .18s, box-shadow .18s, border-color .18s;
+    }
     .btn-primary {
-      display: inline-flex; align-items: center; gap: 10px;
-      padding: 14px 28px; border-radius: 14px; font-weight: 800; font-size: 16px;
-      background: var(--accent); color: #030917; text-decoration: none;
-      box-shadow: 0 10px 30px rgba(56, 189, 248, 0.35); transition: transform .18s, filter .18s;
+      background: #fff; color: #04070f;
+      box-shadow: 0 12px 32px rgba(56, 189, 248, 0.25);
     }
-    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.08); }
-    .btn-ghost {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 14px 24px; border-radius: 14px; font-weight: 700; font-size: 15px;
-      background: rgba(255,255,255,0.07); color: #fff; text-decoration: none;
-      border: 1px solid var(--border); transition: border-color .18s, background .18s;
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 38px rgba(56, 189, 248, 0.38); }
+    .btn-secondary {
+      background: rgba(255,255,255,0.06); color: #fff; border: 1px solid var(--border-hi);
     }
-    .btn-ghost:hover { border-color: var(--accent); background: rgba(255,255,255,0.12); }
+    .btn-secondary:hover { transform: translateY(-2px); border-color: var(--accent); }
 
-    /* Interactive Console Preview */
-    .console-shell {
-      max-width: 820px; margin: 0 auto; padding: 14px; border-radius: 26px;
-      background: linear-gradient(145deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03));
-      border: 1px solid rgba(255,255,255,0.18);
-      box-shadow: 0 28px 80px rgba(0,0,0,0.65);
+    /* Key Metrics Strip */
+    .metrics {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+      max-width: 820px; margin: 0 auto 44px;
     }
-    .console-screen {
-      position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 16 / 9;
-      background: radial-gradient(circle at 20% 20%, rgba(56,189,248,0.22), transparent 55%),
-                  linear-gradient(180deg, var(--bg-dark), var(--bg-mid));
-      padding: 18px 24px; display: flex; flex-direction: column; justify-content: space-between;
+    @media (max-width: 680px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+    .metric {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px 14px; backdrop-filter: blur(12px);
+    }
+    .metric strong { display: block; font-size: 22px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+    .metric span { font-size: 12.5px; color: var(--muted); }
+
+    /* Interactive Device Mockup (100% Original, Zero Trademarks) */
+    .device-frame {
+      max-width: 860px; margin: 0 auto; padding: 14px; border-radius: 30px;
+      background: linear-gradient(155deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 32px 90px rgba(0,0,0,0.68);
+    }
+    .device-screen {
+      position: relative; border-radius: 20px; overflow: hidden; aspect-ratio: 16 / 9;
+      background: radial-gradient(circle at 18% 18%, rgba(56,189,248,0.22), transparent 55%),
+                  linear-gradient(180deg, var(--bg-0), var(--bg-1));
+      padding: 20px 26px; display: flex; flex-direction: column; justify-content: space-between;
       text-align: left;
     }
-    .scr-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: rgba(255,255,255,0.82); }
-    .scr-clock { text-align: center; }
-    .scr-clock .t { font-size: clamp(32px, 5vw, 54px); font-weight: 800; letter-spacing: 2px; line-height: 1.05; }
-    .scr-clock .d { font-size: 13px; color: rgba(255,255,255,0.72); margin-top: 4px; }
-    .scr-dock { display: flex; align-items: flex-end; gap: 12px; }
-    .dock-tile {
-      width: 58px; height: 58px; border-radius: 14px; background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 13px; color: #fff; flex-shrink: 0;
+    .scr-bar { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: rgba(255,255,255,0.82); }
+    .scr-center { text-align: center; }
+    .scr-time { font-size: clamp(32px, 5vw, 56px); font-weight: 800; letter-spacing: 2px; line-height: 1.05; }
+    .scr-hint { font-size: 12.5px; color: rgba(255,255,255,0.68); margin-top: 6px; }
+    .scr-dock { display: flex; align-items: flex-end; gap: 12px; overflow: hidden; }
+    .tile {
+      width: 62px; height: 62px; border-radius: 15px; flex-shrink: 0;
+      background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.16);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.9);
     }
-    .dock-tile.focus {
-      width: 78px; height: 78px; background: rgba(255,255,255,0.2);
-      border: 2.5px solid #fff; box-shadow: 0 0 24px rgba(56,189,248,0.45);
+    .tile.active {
+      width: 82px; height: 82px; background: rgba(255,255,255,0.18);
+      border: 2.5px solid #fff; box-shadow: 0 0 28px rgba(56,189,248,0.42); font-size: 12px;
     }
-    .theme-switcher {
-      display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 16px; font-size: 13px; color: var(--muted);
+    .swatch-bar {
+      display: flex; justify-content: center; align-items: center; gap: 12px;
+      margin-top: 16px; font-size: 13px; color: var(--muted);
     }
     .swatch {
-      width: 22px; height: 22px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform .15s;
+      width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
+      border: 2px solid transparent; transition: transform .16s;
     }
-    .swatch.active, .swatch:hover { transform: scale(1.18); border-color: #fff; }
+    .swatch.active, .swatch:hover { transform: scale(1.2); border-color: #fff; }
 
     /* Sections */
-    section { padding: 54px 0; }
-    h2 { font-size: clamp(24px, 3.2vw, 34px); font-weight: 800; margin-bottom: 10px; text-align: center; }
-    .sec-sub { text-align: center; color: var(--muted); max-width: 680px; margin: 0 auto 34px; font-size: 15px; }
+    section { padding: 64px 0; }
+    .sec-head { text-align: center; max-width: 680px; margin: 0 auto 38px; }
+    h2 { font-size: clamp(25px, 3.4vw, 36px); font-weight: 800; letter-spacing: -0.5px; margin-bottom: 10px; }
+    .sec-head p { color: var(--muted); font-size: 15.5px; }
 
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 24px;
-      backdrop-filter: blur(10px); transition: border-color .2s, transform .2s;
+    /* Visual 3-step How It Works */
+    .visual-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .v-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 26px 22px; text-align: center; backdrop-filter: blur(12px);
     }
-    .card:hover { border-color: rgba(56,189,248,0.5); transform: translateY(-3px); }
-    .card h3 { font-size: 17px; font-weight: 800; margin-bottom: 8px; color: #fff; }
-    .card p { font-size: 14px; color: #cbd5e1; }
+    .v-icon {
+      width: 56px; height: 56px; margin: 0 auto 16px; border-radius: 16px;
+      background: var(--accent-soft); border: 1px solid rgba(56,189,248,0.28);
+      display: grid; place-items: center; color: var(--accent-bright);
+    }
+    .v-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+    .v-card p { font-size: 14px; color: #cbd5e1; }
 
-    /* Table */
-    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 18px; }
+    /* Feature Grid */
+    .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .f-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 24px; backdrop-filter: blur(12px); transition: border-color .2s, transform .2s;
+    }
+    .f-card:hover { border-color: rgba(56,189,248,0.45); transform: translateY(-3px); }
+    .f-tag {
+      display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.4px;
+      text-transform: uppercase; color: var(--accent-bright); margin-bottom: 10px;
+    }
+    .f-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+    .f-card p { font-size: 14px; color: #cbd5e1; }
+
+    /* Compatibility Table */
+    .table-box { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    th { color: var(--accent-bright); font-weight: 700; background: rgba(255,255,255,0.04); }
+    th, td { padding: 15px 20px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    th { font-weight: 700; color: var(--accent-bright); background: rgba(255,255,255,0.03); }
     tr:last-child td { border-bottom: none; }
 
-    /* FAQ */
-    .faq-list { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-    details {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px;
+    /* Bottom CTA */
+    .cta-panel {
+      text-align: center; padding: 48px 24px; border-radius: 26px;
+      background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(99,102,241,0.10));
+      border: 1px solid rgba(56,189,248,0.28);
     }
-    summary { font-weight: 700; cursor: pointer; font-size: 15px; color: #fff; }
-    details p { margin-top: 10px; font-size: 14px; color: #cbd5e1; }
+    .cta-panel h2 { margin-bottom: 12px; }
+    .cta-panel p { color: #cbd5e1; max-width: 580px; margin: 0 auto 26px; font-size: 15.5px; }
 
     footer {
-      border-top: 1px solid var(--border); padding: 32px 0; text-align: center; font-size: 13px; color: var(--muted);
+      border-top: 1px solid var(--border); padding: 30px 0; margin-top: 40px;
+      text-align: center; font-size: 13px; color: var(--muted);
     }
-    footer a { color: var(--accent-bright); text-decoration: none; }
+    footer a { color: var(--accent-bright); text-decoration: none; margin: 0 8px; }
   </style>
 </head>
 <body>
-  <canvas id="wave-bg"></canvas>
+  <canvas id="bg-canvas"></canvas>
 
   <header>
-    <div class="wrap nav">
-      <a class="brand" href="#"><span class="brand-dot"></span><span>GameDeck</span></a>
-      <div class="nav-links">
-        <a href="#features" data-zh="核心特性" data-en="Features">核心特性</a>
-        <a href="#devices" data-zh="全架构支持" data-en="Compatibility">全架构支持</a>
-        <a href="#faq" data-zh="常见问题" data-en="FAQ">常见问题</a>
-        <a href="./llms.txt" data-zh="AI 索引" data-en="llms.txt">AI 索引</a>
-        <button class="lang-btn" id="lang-toggle">EN / 中文</button>
+    <div class="container nav">
+      <a class="logo" href="#">
+        <span class="logo-mark">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M8 12h4m-2-2v4"/><circle cx="16.5" cy="11" r="1"/><circle cx="18.5" cy="13" r="1"/></svg>
+        </span>
+        <span>GameDeck</span>
+      </a>
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="#visual" data-i18n="nav_how"></a>
+          <a href="#features" data-i18n="nav_feat"></a>
+          <a href="#compat" data-i18n="nav_compat"></a>
+          <a href="https://github.com/wstc32/GameDeck" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+        <select id="lang-select" class="lang-select" aria-label="Language">
+          <option value="zh-CN">简体中文</option>
+          <option value="zh-TW">繁體中文</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="ru">Русский</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="pt">Português</option>
+        </select>
       </div>
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="container">
     <section class="hero">
-      <div class="pill-row">
-        <span class="pill" data-zh="Universal APK < 900 KB" data-en="Universal APK < 900 KB">Universal APK &lt; 900 KB</span>
-        <span class="pill" data-zh="0 联网权限 · 纯本地单机" data-en="Zero Internet · 100% Offline">0 联网权限 · 纯本地单机</span>
-        <span class="pill" data-zh="Android 4.1 ~ 15 全兼容" data-en="Android 4.1 – 15 Ready">Android 4.1 ~ 15 全兼容</span>
-        <span class="pill" data-zh="ARM64 / ARMv7 / x86_64 / x86" data-en="ARM64 / ARMv7 / x86_64 / x86">ARM64 / ARMv7 / x86_64 / x86</span>
+      <div class="badge"><span class="badge-dot"></span><span data-i18n="badge"></span></div>
+      <h1 data-i18n="hero_title"></h1>
+      <p class="hero-sub" data-i18n="hero_sub"></p>
+
+      <div class="actions">
+        <a class="btn btn-primary" href="https://github.com/wstc32/GameDeck/releases/latest">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="btn_dl"></span>
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/wstc32/GameDeck" target="_blank" rel="noopener" data-i18n="btn_src"></a>
       </div>
 
-      <h1 data-zh="把任何旧手机、平板、低配掌机<br/>秒变丝滑主机级游戏桌面" data-en="Turn Any Old Phone, Tablet, or Budget Handheld<br/>Into a Console-Grade Game Deck">把任何旧手机、平板、低配掌机<br/>秒变丝滑主机级游戏桌面</h1>
-
-      <p class="hero-sub" data-zh="GameDeck 游戏桌面采用零依赖裸金属 Rust 内核，不联网、无广告、不抢游戏内存。内置任天堂 Switch 风格零识字图形引导、16 国语言像素软解字库、手柄调试仪与串流/模拟器前端。" data-en="Powered by a zero-dependency bare-metal Rust core. Offline, ad-free, and engineered to never steal RAM from your games. Features Switch-style visual onboarding, 16-language pixel font fallback, gamepad debugger, and custom emulator/streaming support.">
-        GameDeck 游戏桌面采用零依赖裸金属 Rust 内核，不联网、无广告、不抢游戏内存。内置任天堂 Switch 风格零识字图形引导、16 国语言像素软解字库、手柄调试仪与串流/模拟器前端。
-      </p>
-
-      <div class="cta-row">
-        <a class="btn-primary" href="https://github.com/wstc32/GameDeck/releases/latest" data-zh="免费下载通用版 APK (全4架构)" data-en="Download Universal APK (All 4 ABIs)">免费下载通用版 APK (全4架构)</a>
-        <a class="btn-ghost" href="https://github.com/wstc32/GameDeck" data-zh="查看 GitHub 开源源码" data-en="View Source on GitHub">查看 GitHub 开源源码</a>
+      <div class="metrics">
+        <div class="metric"><strong>857 KB</strong><span data-i18n="m_size"></span></div>
+        <div class="metric"><strong>0</strong><span data-i18n="m_net"></span></div>
+        <div class="metric"><strong>4.1 – 15</strong><span data-i18n="m_os"></span></div>
+        <div class="metric"><strong>16</strong><span data-i18n="m_lang"></span></div>
       </div>
 
-      <div class="console-shell">
-        <div class="console-screen" id="preview-screen">
-          <div class="scr-top">
-            <div><strong>GameDeck</strong> &nbsp;·&nbsp; CPU 38°C &nbsp; 可用 5.8G</div>
-            <div>23:59 &nbsp; 96%</div>
+      <div class="device-frame">
+        <div class="device-screen">
+          <div class="scr-bar">
+            <div><strong>GameDeck</strong> &nbsp;·&nbsp; CPU 38°C &nbsp; RAM 5.8G</div>
+            <div>21:30 &nbsp; 98%</div>
           </div>
-          <div class="scr-clock">
-            <div class="t">23:59</div>
-            <div class="d" data-zh="上滑全部应用 · 下滑/R1+↓快捷侧边栏 · 双指捏合菜单" data-en="Swipe Up: Apps · Down / R1+↓: Quick Bar · Pinch: Menu">上滑全部应用 · 下滑/R1+↓快捷侧边栏 · 双指捏合菜单</div>
+          <div class="scr-center">
+            <div class="scr-time">21:30</div>
+            <div class="scr-hint" data-i18n="mock_hint"></div>
           </div>
           <div class="scr-dock">
-            <div class="dock-tile focus">Moonlight</div>
-            <div class="dock-tile">PPSSPP</div>
-            <div class="dock-tile">RetroArch</div>
-            <div class="dock-tile">PSPlay</div>
-            <div class="dock-tile">+</div>
+            <div class="tile active">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Cloud Play</span>
+            </div>
+            <div class="tile">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="4"/></svg>
+              <span>Arcade</span>
+            </div>
+            <div class="tile">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>
+              <span>Racer X</span>
+            </div>
+            <div class="tile">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.5 2 7-6.5-4.5-6.5 4.5 2-7L2 9h7z"/></svg>
+              <span>Star Quest</span>
+            </div>
+            <div class="tile">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span data-i18n="mock_add"></span>
+            </div>
           </div>
         </div>
       </div>
-      <div class="theme-switcher">
-        <span data-zh="点击实时切换主题光效：" data-en="Live Theme Preview:">点击实时切换主题光效：</span>
-        <span class="swatch active" style="background:#38bdf8" data-dark="#020714" data-mid="#081736" data-acc="#38bdf8" data-b="#bae6fd"></span>
-        <span class="swatch" style="background:#34d399" data-dark="#030f0b" data-mid="#0a291e" data-acc="#34d399" data-b="#a7f3d0"></span>
-        <span class="swatch" style="background:#fb7185" data-dark="#120407" data-mid="#300a14" data-acc="#fb7185" data-b="#fecdd3"></span>
-        <span class="swatch" style="background:#cbd5e1" data-dark="#0a0b0e" data-mid="#1d2028" data-acc="#cbd5e1" data-b="#f8fafc"></span>
-        <span class="swatch" style="background:#f59e0b" data-dark="#120a03" data-mid="#301a08" data-acc="#f59e0b" data-b="#fde68a"></span>
+      <div class="swatch-bar">
+        <span data-i18n="theme_try"></span>
+        <span class="swatch active" style="background:#38bdf8" data-b0="#04070f" data-b1="#0b1529" data-acc="#38bdf8" data-br="#bae6fd"></span>
+        <span class="swatch" style="background:#34d399" data-b0="#030f0b" data-b1="#0a291e" data-acc="#34d399" data-br="#a7f3d0"></span>
+        <span class="swatch" style="background:#fb7185" data-b0="#120407" data-b1="#300a14" data-acc="#fb7185" data-br="#fecdd3"></span>
+        <span class="swatch" style="background:#cbd5e1" data-b0="#090a0d" data-b1="#1c2029" data-acc="#cbd5e1" data-br="#f8fafc"></span>
+        <span class="swatch" style="background:#f59e0b" data-b0="#120a03" data-b1="#2e1908" data-acc="#f59e0b" data-br="#fde68a"></span>
+      </div>
+    </section>
+
+    <section id="visual">
+      <div class="sec-head">
+        <h2 data-i18n="how_title"></h2>
+        <p data-i18n="how_sub"></p>
+      </div>
+      <div class="visual-grid">
+        <div class="v-card">
+          <div class="v-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
+          </div>
+          <h3 data-i18n="h1_t"></h3>
+          <p data-i18n="h1_d"></p>
+        </div>
+        <div class="v-card">
+          <div class="v-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
+          </div>
+          <h3 data-i18n="h2_t"></h3>
+          <p data-i18n="h2_d"></p>
+        </div>
+        <div class="v-card">
+          <div class="v-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M7 12h4m-2-2v4"/><circle cx="15.5" cy="11" r="1"/><circle cx="17.5" cy="13" r="1"/></svg>
+          </div>
+          <h3 data-i18n="h3_t"></h3>
+          <p data-i18n="h3_d"></p>
+        </div>
       </div>
     </section>
 
     <section id="features">
-      <h2 data-zh="为老设备与游戏玩家死磕的 6 项硬核特性" data-en="6 Core Features Built for Gamers & Old Hardware">为老设备与游戏玩家死磕的 6 项硬核特性</h2>
-      <p class="sec-sub" data-zh="去掉一切花哨商业 SDK，把每一 KB 体积和每一毫秒启动速度都还给游戏本身。" data-en="Zero bloatware, zero telemetry. Every kilobyte and millisecond goes straight to gaming.">去掉一切花哨商业 SDK，把每一 KB 体积和每一毫秒启动速度都还给游戏本身。</p>
-      <div class="grid-3">
-        <div class="card">
-          <h3 data-zh="1. 零识字 Switch 图形欢迎页" data-en="1. Switch-Style Visual Onboarding">1. 零识字 Switch 图形欢迎页</h3>
-          <p data-zh="首次开机自动弹出 3 步纯图形动态引导：地球仪选语言、掌机动画演示手势、菱形四键直观切 Xbox/Switch 布局，不识字也能 30 秒学会。" data-en="3-step animated graphical guide on first launch: globe language grid, animated handheld gesture cards, and diamond A/B button visual toggle.">首次开机自动弹出 3 步纯图形动态引导：地球仪选语言、掌机动画演示手势、菱形四键直观切 Xbox/Switch 布局，不识字也能 30 秒学会。</p>
-        </div>
-        <div class="card">
-          <h3 data-zh="2. 16 国语言 + 像素点阵软解文字" data-en="2. 16 Languages + Pixel Font Fallback">2. 16 国语言 + 像素点阵软解文字</h3>
-          <p data-zh="遇到精简 ROM 阉割日/韩/俄/泰/阿文字库？自动检测缺字并切入内置 16×16 像素点阵字库软解渲染，永远告别豆腐块乱码。" data-en="Automatically detects missing system glyphs on stripped ROMs and renders cleanly using the built-in 16x16 1-bit pixel bitmap font.">遇到精简 ROM 阉割日/韩/俄/泰/阿文字库？自动检测缺字并切入内置 16×16 像素点阵字库软解渲染，永远告别豆腐块乱码。</p>
-        </div>
-        <div class="card">
-          <h3 data-zh="3. 极致省内存 · 游戏优先退让" data-en="3. Game-First Zero-Waste Engine">3. 极致省内存 · 游戏优先退让</h3>
-          <p data-zh="低配硬件自动低档保底启动，进入游戏瞬间停止动态壁纸渲染并释放显存与图标缓存；自带一键清理后台内存与真实 CPU 温度监控。" data-en="Boots safely on low-RAM hardware, halts wallpaper shaders and purges caches the instant you launch a game, with real CPU temp & RAM stats.">低配硬件自动低档保底启动，进入游戏瞬间停止动态壁纸渲染并释放显存与图标缓存；自带一键清理后台内存与真实 CPU 温度监控。</p>
-        </div>
-        <div class="card">
-          <h3 data-zh="4. GPU 动态流光 + 5 种壁纸模式" data-en="4. GPU Shaders + 5 Wallpaper Modes">4. GPU 动态流光 + 5 种壁纸模式</h3>
-          <p data-zh="Android 13+ 走 Skia-Vulkan (AGSL) 单次 DrawCall，Android 4.1–12 走 Rust GLESv2；支持纯色、本地图片、动态光河、本地视频与 Wallpaper Engine 透传。" data-en="AGSL Skia-Vulkan on Android 13+, native Rust OpenGL ES 2.0 on Android 4.1–12, plus Solid, Image, Video, and Wallpaper Engine passthrough.">Android 13+ 走 Skia-Vulkan (AGSL) 单次 DrawCall，Android 4.1–12 走 Rust GLESv2；支持纯色、本地图片、动态光河、本地视频与 Wallpaper Engine 透传。</p>
-        </div>
-        <div class="card">
-          <h3 data-zh="5. Ultrahand 侧边栏 + 可视化手柄调试" data-en="5. Quick Sidebar & Gamepad Debugger">5. Ultrahand 侧边栏 + 可视化手柄调试</h3>
-          <p data-zh="首页下滑或 R1/R2 + ↓ 呼出左/右惯手快捷栏（绝不粘游戏）；内置双摇杆实时坐标、防漂移死区调节、L2/R2 扳机条与 A/B 互换。" data-en="Pull down or press R1/R2 + Down for a left/right-handed quick sidebar. Includes live dual-stick tester, deadzone tuner, trigger bars, and A/B swap.">首页下滑或 R1/R2 + ↓ 呼出左/右惯手快捷栏（绝不粘游戏）；内置双摇杆实时坐标、防漂移死区调节、L2/R2 扳机条与 A/B 互换。</p>
-        </div>
-        <div class="card">
-          <h3 data-zh="6. 串流置顶 + 开放式自定义模拟器" data-en="6. Streaming Priority & Open Emulators">6. 串流置顶 + 开放式自定义模拟器</h3>
-          <p data-zh="自动优先置顶 Moonlight / Artemis / PSPlay / Chiaki / Steam Link；开放绑定任意本机模拟器与外置 TF 卡 ROM 目录，支持离线本地封面。" data-en="Auto-prioritizes Moonlight, Artemis, PSPlay, Chiaki, and Steam Link. Freely bind any installed emulator with external TF/SD card ROM folders and offline covers.">自动优先置顶 Moonlight / Artemis / PSPlay / Chiaki / Steam Link；开放绑定任意本机模拟器与外置 TF 卡 ROM 目录，支持离线本地封面。</p>
-        </div>
+      <div class="sec-head">
+        <h2 data-i18n="feat_title"></h2>
+        <p data-i18n="feat_sub"></p>
+      </div>
+      <div class="feat-grid">
+        <div class="f-card"><span class="f-tag">OFFLINE</span><h3 data-i18n="f1_t"></h3><p data-i18n="f1_d"></p></div>
+        <div class="f-card"><span class="f-tag">PERFORMANCE</span><h3 data-i18n="f2_t"></h3><p data-i18n="f2_d"></p></div>
+        <div class="f-card"><span class="f-tag">ONBOARDING</span><h3 data-i18n="f3_t"></h3><p data-i18n="f3_d"></p></div>
+        <div class="f-card"><span class="f-tag">16 LANGUAGES</span><h3 data-i18n="f4_t"></h3><p data-i18n="f4_d"></p></div>
+        <div class="f-card"><span class="f-tag">CONTROLLER</span><h3 data-i18n="f5_t"></h3><p data-i18n="f5_d"></p></div>
+        <div class="f-card"><span class="f-tag">OPEN LIBRARY</span><h3 data-i18n="f6_t"></h3><p data-i18n="f6_d"></p></div>
       </div>
     </section>
 
-    <section id="devices">
-      <h2 data-zh="一份 APK，通吃几乎所有安卓硬件架构" data-en="One Universal APK for Virtually Every Android Device">一份 APK，通吃几乎所有安卓硬件架构</h2>
-      <p class="sec-sub" data-zh="无需纠结选哪个版本，通用包仅 857 KB，已内置全部 4 大架构原生 Rust 库及冷门架构兜底。" data-en="No confusing split downloads. One 857 KB universal package covers all 4 major ABIs plus legacy fallbacks.">无需纠结选哪个版本，通用包仅 857 KB，已内置全部 4 大架构原生 Rust 库及冷门架构兜底。</p>
-      <div class="table-wrap">
+    <section id="compat">
+      <div class="sec-head">
+        <h2 data-i18n="comp_title"></h2>
+        <p data-i18n="comp_sub"></p>
+      </div>
+      <div class="table-box">
         <table>
           <thead>
             <tr>
-              <th data-zh="CPU 架构 / 环境" data-en="Architecture / Platform">CPU 架构 / 环境</th>
-              <th data-zh="典型覆盖设备" data-en="Supported Devices">典型覆盖设备</th>
-              <th data-zh="内核驱动方式" data-en="Runtime Engine">内核驱动方式</th>
+              <th data-i18n="th_abi"></th>
+              <th data-i18n="th_dev"></th>
+              <th data-i18n="th_eng"></th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td><strong>arm64-v8a</strong></td>
-              <td data-zh="现代安卓手机、旗舰掌机 (Odin/AYN/Retroid/GPD/RK3588)、平板" data-en="Modern phones, flagship handhelds (Odin/Retroid/RK3588), tablets">现代安卓手机、旗舰掌机 (Odin/AYN/Retroid/GPD/RK3588)、平板</td>
-              <td>Native Rust .so + AGSL / GLESv2</td>
-            </tr>
-            <tr>
-              <td><strong>armeabi-v7a</strong></td>
-              <td data-zh="32 位淘汰老手机、入门国产芯片掌机、Android 4.1~9 旧设备" data-en="32-bit old phones, budget handhelds, Android 4.1–9 devices">32 位淘汰老手机、入门国产芯片掌机、Android 4.1~9 旧设备</td>
-              <td>Native Rust .so + Rust GLESv2</td>
-            </tr>
-            <tr>
-              <td><strong>x86_64</strong></td>
-              <td data-zh="Android-x86、Chromebook、Windows WSA、PC 模拟器 (MuMu/BlueStacks)" data-en="Android-x86, Chromebook, WSA, PC Android emulators">Android-x86、Chromebook、Windows WSA、PC 模拟器 (MuMu/BlueStacks)</td>
-              <td>Native Rust .so</td>
-            </tr>
-            <tr>
-              <td><strong>x86 (i686)</strong></td>
-              <td data-zh="32 位 Intel Atom 老平板、32 位 x86 模拟器" data-en="32-bit Intel Atom legacy tablets, 32-bit x86 emulators">32 位 Intel Atom 老平板、32 位 x86 模拟器</td>
-              <td>Native Rust .so</td>
-            </tr>
-            <tr>
-              <td><strong>MIPS / RISC-V / 魔改 ROM</strong></td>
-              <td data-zh="极冷门架构开发板、缺失系统库符号的杂牌设备" data-en="Rare MIPS/RISC-V boards or heavily stripped custom ROMs">极冷门架构开发板、缺失系统库符号的杂牌设备</td>
-              <td data-zh="自动切换纯 Java + 本地配置兜底，0 闪退" data-en="Automatic pure-Java fallback, zero crashes">自动切换纯 Java + 本地配置兜底，0 闪退</td>
-            </tr>
+            <tr><td><strong>arm64-v8a</strong></td><td data-i18n="abi_64"></td><td>Native Rust + GPU Shaders</td></tr>
+            <tr><td><strong>armeabi-v7a</strong></td><td data-i18n="abi_32"></td><td>Native Rust + OpenGL ES 2.0</td></tr>
+            <tr><td><strong>x86_64</strong></td><td data-i18n="abi_x64"></td><td>Native Rust</td></tr>
+            <tr><td><strong>x86 (i686)</strong></td><td data-i18n="abi_x86"></td><td>Native Rust</td></tr>
+            <tr><td><strong>Fallback</strong></td><td data-i18n="abi_fb"></td><td data-i18n="abi_fb_eng"></td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <section id="faq">
-      <h2 data-zh="常见问题与上手指南" data-en="Frequently Asked Questions">常见问题与上手指南</h2>
-      <p class="sec-sub" data-zh="老手机改掌机、串流、模拟器配置，一分钟搞定。" data-en="Quick answers for turning old hardware into a dedicated gaming deck.">老手机改掌机、串流、模拟器配置，一分钟搞定。</p>
-      <div class="faq-list">
-        <details open>
-          <summary data-zh="我有一台吃灰的旧手机/旧平板/杂牌掌机，安装 GameDeck 需要 Root 吗？" data-en="Do I need Root to install GameDeck on an old phone or handheld?">我有一台吃灰的旧手机/旧平板/杂牌掌机，安装 GameDeck 需要 Root 吗？</summary>
-          <p data-zh="完全不需要 Root。直接安装 GameDeck.apk 后，在设置左下角点击「设置默认桌面」即可把整台设备变成开机直进的主机游戏桌面。" data-en="No Root required. Install GameDeck.apk and tap 'Default Home' in Settings to turn your device into a boot-to-game console.">完全不需要 Root。直接安装 GameDeck.apk 后，在设置左下角点击「设置默认桌面」即可把整台设备变成开机直进的主机游戏桌面。</p>
-        </details>
-        <details>
-          <summary data-zh="真的完全不联网吗？会不会偷跑流量或弹广告？" data-en="Is it truly 100% offline with zero ads?">真的完全不联网吗？会不会偷跑流量或弹广告？</summary>
-          <p data-zh="AndroidManifest.xml 中彻底删除了 INTERNET 权限，系统级断网，代码完全开源，不可能有任何联网请求、广告或登录拦截。" data-en="The INTERNET permission is completely absent from AndroidManifest.xml. It is OS-enforced offline, open-source, and ad-free.">AndroidManifest.xml 中彻底删除了 INTERNET 权限，系统级断网，代码完全开源，不可能有任何联网请求、广告或登录拦截。</p>
-        </details>
-        <details>
-          <summary data-zh="如何自定义图标、离线 ROM 封面与备份配置？" data-en="How do I add custom icons, offline ROM covers, and backups?">如何自定义图标、离线 ROM 封面与备份配置？</summary>
-          <p data-zh="自定义图标放到 /storage/emulated/0/PureDeck/icons/<包名>.png；离线 ROM 封面与 ROM 同名放同目录或 covers/ 子目录；设置内支持一键导出/导入 /storage/emulated/0/PureDeck/backup.cfg，换机无痛迁移。" data-en="Place custom icons at /storage/emulated/0/PureDeck/icons/<package>.png, place ROM covers next to ROMs or in covers/, and use Export/Import Backup in Settings.">自定义图标放到 /storage/emulated/0/PureDeck/icons/&lt;包名&gt;.png；离线 ROM 封面与 ROM 同名放同目录或 covers/ 子目录；设置内支持一键导出/导入 /storage/emulated/0/PureDeck/backup.cfg，换机无痛迁移。</p>
-        </details>
+    <section>
+      <div class="cta-panel">
+        <h2 data-i18n="cta_t"></h2>
+        <p data-i18n="cta_d"></p>
+        <a class="btn btn-primary" href="https://github.com/wstc32/GameDeck/releases/latest" data-i18n="btn_dl"></a>
       </div>
     </section>
   </main>
 
   <footer>
-    <div class="wrap">
-      <p>GameDeck Open Source · MIT License · <a href="https://github.com/wstc32/GameDeck">GitHub Repository</a> · <a href="https://wstc32.github.io/GameDeck/llms.txt">llms.txt</a> · <a href="https://wstc32.github.io/GameDeck/sitemap.xml">Sitemap</a></p>
+    <div class="container">
+      <span>GameDeck · MIT Open Source</span>
+      <a href="https://github.com/wstc32/GameDeck" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://wstc32.github.io/GameDeck/llms.txt">llms.txt</a>
+      <a href="https://wstc32.github.io/GameDeck/sitemap.xml">Sitemap</a>
     </div>
   </footer>
 
   <script>
-    // Subtle GPU-friendly starlight wave background matching the APK aesthetic
+    const DICT = {
+      "zh-CN": {
+        title: "GameDeck 游戏桌面 — 极速、纯净、离线单机游戏桌面",
+        nav_how: "上手体验", nav_feat: "核心优势", nav_compat: "设备兼容",
+        badge: "开源免费 · 0 联网权限 · 全 4 架构通用版",
+        hero_title: "让每一台手机、平板与掌机，都拥有丝滑主机级游戏桌面",
+        hero_sub: "不到 900KB，零依赖 Rust 内核。不联网、无广告、不抢游戏内存，完美兼容 Android 4.1 至 15，装上即用。",
+        btn_dl: "下载通用版 APK (857 KB)", btn_src: "查看开源源码",
+        m_size: "全架构通用包体积", m_net: "联网权限与广告", m_os: "Android 全版本支持", m_lang: "内置多语言与像素软解",
+        mock_hint: "上滑应用库 · 下滑/R1+↓快捷侧边栏 · 双指捏合菜单", mock_add: "添加",
+        theme_try: "点击切换主题光效：",
+        how_title: "一眼看懂，30 秒直觉上手",
+        how_sub: "无需复杂教程，触屏手势与手柄按键自然衔接。",
+        h1_t: "上滑打开全部应用", h1_d: "120Hz 丝滑瀑布流抽屉，顶部下拉即可跟手退回首页。",
+        h2_t: "下滑 / R1+↓ 快捷侧边栏", h2_d: "随时调节亮度、音量、横屏锁与清后台，支持左/右惯手且绝不遮挡游戏。",
+        h3_t: "全界面手柄与触屏双操控", h3_d: "内置可视化双摇杆调试、防漂移死区与 A/B 键位互换，即插即玩。",
+        feat_title: "为游戏性能与老旧设备深度打磨",
+        feat_sub: "去掉一切商业冗余，把每一分算力与内存还给游戏。",
+        f1_t: "系统级彻底离线", f1_d: "安装包不申请 INTERNET 权限，无任何广告、遥测、弹窗或强制登录。",
+        f2_t: "启动游戏自动让路", f2_d: "低配设备自动低档启动，进入游戏瞬间停止动态壁纸并释放图标缓存与内存。",
+        f3_t: "纯图形化首次引导", f3_d: "首次打开提供 3 步直观动画教学，无需阅读大段文字即可完成语言与键位初设。",
+        f4_t: "16 国语言像素软解", f4_d: "自动检测设备字库，精简系统缺字时自动切换内置 16×16 像素点阵字库，彻底告别乱码方框。",
+        f5_t: "专业手柄调试仪", f5_d: "实时监测双摇杆坐标与 L2/R2 扳机行程，一键校准死区与确认/返回键布局。",
+        f6_t: "开放串流与本地游戏库", f6_d: "自动优先展示主流串流客户端，开放绑定本机模拟器与外置 TF 卡目录及离线封面。",
+        comp_title: "一份安装包，通吃几乎所有安卓硬件",
+        comp_sub: "无需分辨 CPU 型号，通用包内置 4 大架构原生内核与冷门架构兜底。",
+        th_abi: "硬件架构", th_dev: "适用设备", th_eng: "运行引擎",
+        abi_64: "现代智能手机、主流平板、高性能便携游戏机",
+        abi_32: "32 位淘汰老手机、入门级国产芯片掌机、Android 4.1–9 旧设备",
+        abi_x64: "64 位 x86 安卓设备、桌面端安卓运行环境",
+        abi_x86: "32 位 x86 架构老平板与轻量运行环境",
+        abi_fb: "其他小众架构或精简定制系统", abi_fb_eng: "内置纯 Java 自动兜底，零闪退",
+        cta_t: "立即体验纯净极速的游戏桌面",
+        cta_d: "完全免费、MIT 协议开源，无需 Root，下载即装即用。"
+      },
+      "zh-TW": {
+        title: "GameDeck 遊戲桌面 — 極速、純淨、離線單機遊戲桌面",
+        nav_how: "快速上手", nav_feat: "核心優勢", nav_compat: "裝置相容",
+        badge: "開源免費 · 0 聯網權限 · 全 4 架構通用版",
+        hero_title: "讓每一台手機、平板與掌機，都擁有絲滑主機級遊戲桌面",
+        hero_sub: "不到 900KB，零依賴 Rust 核心。不聯網、無廣告、不佔遊戲記憶體，相容 Android 4.1 至 15。",
+        btn_dl: "下載通用版 APK (857 KB)", btn_src: "檢視開源原始碼",
+        m_size: "全架構通用包體積", m_net: "聯網權限與廣告", m_os: "Android 全版本支援", m_lang: "內建多語言與像素軟解",
+        mock_hint: "上滑應用庫 · 下滑/R1+↓快捷側邊欄 · 雙指捏合選單", mock_add: "新增",
+        theme_try: "點擊切換主題光效：",
+        how_title: "一眼看懂，30 秒直覺上手",
+        how_sub: "無需複雜教學，觸控手勢與手把按鍵自然銜接。",
+        h1_t: "上滑開啟全部應用", h1_d: "120Hz 絲滑瀑布流抽屜，頂部下拉即可跟手退回首頁。",
+        h2_t: "下滑 / R1+↓ 快捷側邊欄", h2_d: "隨時調整亮度、音量、橫向鎖定與清理背景，支援左/右慣用手且絕不遮擋遊戲。",
+        h3_t: "全介面手把與觸控雙操控", h3_d: "內建視覺化雙搖桿除錯、防漂移死區與 A/B 鍵位互換，即插即玩。",
+        feat_title: "為遊戲效能與舊裝置深度打磨",
+        feat_sub: "移除一切商業冗餘，把每一分算力與記憶體還給遊戲。",
+        f1_t: "系統級徹底離線", f1_d: "安裝包不申請 INTERNET 權限，無任何廣告、遙測或強制登入。",
+        f2_t: "啟動遊戲自動讓路", f2_d: "低配裝置自動低檔啟動，進入遊戲瞬間停止動態桌布並釋放快取與記憶體。",
+        f3_t: "純圖形化首次引導", f3_d: "首次開啟提供 3 步直覺動畫教學，無需閱讀大量文字即可完成初設。",
+        f4_t: "16 國語言像素軟解", f4_d: "自動偵測系統字庫，缺字時自動切換內建 16×16 像素點陣字庫，告別亂碼方框。",
+        f5_t: "專業手把除錯儀", f5_d: "即時監測雙搖桿座標與扳機行程，一鍵校準死區與確認鍵佈局。",
+        f6_t: "開放串流與本地遊戲庫", f6_d: "自動優先顯示主流串流工具，開放綁定本機模擬器與外置記憶卡目錄。",
+        comp_title: "一份安裝包，通吃幾乎所有安卓硬體",
+        comp_sub: "無需分辨 CPU 型號，通用包內建 4 大架構原生核心與冷門架構備援。",
+        th_abi: "硬體架構", th_dev: "適用裝置", th_eng: "執行引擎",
+        abi_64: "現代智慧型手機、主流平板、高效能掌機",
+        abi_32: "32 位元舊手機、入門級掌機、Android 4.1–9 舊裝置",
+        abi_x64: "64 位元 x86 安卓裝置與桌面環境",
+        abi_x86: "32 位元 x86 舊平板與輕量環境",
+        abi_fb: "其他小眾架構或精簡系統", abi_fb_eng: "內建純 Java 自動備援，零閃退",
+        cta_t: "立即體驗純淨極速的遊戲桌面",
+        cta_d: "完全免費、MIT 協議開源，無需 Root，下載即裝即用。"
+      },
+      "en": {
+        title: "GameDeck — Fast, Pure Offline Game Desktop for Android",
+        nav_how: "How It Works", nav_feat: "Features", nav_compat: "Compatibility",
+        badge: "Open Source · Zero Network Permissions · Universal 4-ABI",
+        hero_title: "Turn Any Phone, Tablet, or Handheld Into a Console-Grade Game Desktop",
+        hero_sub: "Under 900KB with a zero-dependency Rust core. 100% offline, zero ads, built to never steal RAM from your games on Android 4.1 through 15.",
+        btn_dl: "Download Universal APK (857 KB)", btn_src: "View on GitHub",
+        m_size: "Universal APK Size", m_net: "Network Permissions & Ads", m_os: "Android Version Support", m_lang: "Languages + Pixel Font",
+        mock_hint: "Swipe Up: Apps · Down / R1+↓: Quick Bar · Pinch: Menu", mock_add: "Add",
+        theme_try: "Try live theme accents:",
+        how_title: "Intuitive in 30 Seconds",
+        how_sub: "Designed so anyone can navigate effortlessly with touch or a game controller.",
+        h1_t: "Swipe Up for All Apps", h1_d: "Silky 120Hz waterfall app drawer. Pull down from the top to return home smoothly.",
+        h2_t: "Pull Down / R1+↓ Quick Bar", h2_d: "Instant brightness, volume, orientation lock, and RAM cleaner. Left or right handed, never sticks over games.",
+        h3_t: "Full Controller & Touch Control", h3_d: "Built-in dual-stick diagnostics, drift deadzone tuner, and instant A/B button layout swap.",
+        feat_title: "Engineered for Games & Legacy Hardware",
+        feat_sub: "Zero bloatware. Every kilobyte and frame goes straight to your gameplay.",
+        f1_t: "OS-Enforced 100% Offline", f1_d: "Zero INTERNET permission in AndroidManifest. No ads, no tracking, no accounts.",
+        f2_t: "Game-First Memory Purge", f2_d: "Auto-adapts to low-RAM hardware, halts wallpaper shaders and frees caches the moment you launch a game.",
+        f3_t: "Visual First-Launch Guide", f3_d: "A 3-step animated graphical setup lets anyone master the interface with zero reading barrier.",
+        f4_t: "16 Languages + Pixel Font Fallback", f4_d: "Automatically switches to a built-in 16×16 pixel bitmap font if your device lacks system glyphs—never showing tofu boxes.",
+        f5_t: "Visual Gamepad Debugger", f5_d: "Inspect live dual-stick coordinates, trigger bars, raw keycodes, and customize confirm/back layout.",
+        f6_t: "Open Streaming & Local Library", f6_d: "Prioritizes local streaming clients and freely binds custom emulators, external TF/SD cards, and offline covers.",
+        comp_title: "One Universal APK for Virtually Every Device",
+        comp_sub: "No confusing split builds. All 4 major Android ABIs plus automatic fallback in one tiny file.",
+        th_abi: "Architecture", th_dev: "Target Devices", th_eng: "Core Runtime",
+        abi_64: "Modern smartphones, tablets, and high-performance portable consoles",
+        abi_32: "32-bit legacy phones, budget handhelds, Android 4.1–9 devices",
+        abi_x64: "64-bit x86 Android laptops, desktops, and containers",
+        abi_x86: "32-bit x86 legacy tablets and lightweight environments",
+        abi_fb: "Rare architectures or heavily stripped custom ROMs", abi_fb_eng: "Automatic pure-Java fallback, zero crashes",
+        cta_t: "Ready to Upgrade Your Gaming Device?",
+        cta_d: "Free forever under the MIT License. No root required—install and play."
+      },
+      "ja": {
+        title: "GameDeck — 超軽量・完全オフライン Android ゲームホーム",
+        nav_how: "使い方", nav_feat: "特徴", nav_compat: "対応端末",
+        badge: "オープンソース · 通信権限ゼロ · 全4アーキテクチャ対応",
+        hero_title: "あらゆるスマホ・タブレット・携帯機を快適なゲーム専用ホームへ",
+        hero_sub: "わずか 900KB 未満、依存ゼロの Rust コア。完全オフライン・広告なし・Android 4.1〜15 対応。",
+        btn_dl: "ユニバーサル APK をダウンロード (857 KB)", btn_src: "GitHub を見る",
+        m_size: "全機種対応 APK サイズ", m_net: "通信権限・広告", m_os: "対応 Android バージョン", m_lang: "言語 + ピクセルフォント",
+        mock_hint: "上スワイプ: アプリ · 下/R1+↓: クイックバー · ピンチ: メニュー", mock_add: "追加",
+        theme_try: "テーマカラーを試す：",
+        how_title: "見てすぐわかる直感操作",
+        how_sub: "タッチ操作にもコントローラー操作にも最適化。",
+        h1_t: "上スワイプでアプリ一覧", h1_d: "滑らかな 120Hz 描画。上から下に引けばホームへ戻ります。",
+        h2_t: "下スワイプ / R1+↓ クイックバー", h2_d: "明るさ・音量・画面固定・メモリ解放に即アクセス。ゲーム画面の邪魔をしません。",
+        h3_t: "コントローラー完全対応", h3_d: "スティック座標チェッカー、デッドゾーン調整、A/B 決定ボタン切替を標準搭載。",
+        feat_title: "ゲーム性能と旧端末のために設計",
+        feat_sub: "無駄を徹底排除し、メモリと描画負荷を最小限に。",
+        f1_t: "完全オフライン設計", f1_d: "INTERNET 権限を持たないため、広告やトラッキングは一切発生しません。",
+        f2_t: "ゲーム優先メモリ解放", f2_d: "ゲーム起動と同時に壁紙描画を停止し、キャッシュとメモリを即座に解放します。",
+        f3_t: "ビジュアル初期ガイド", f3_d: "アニメーション中心の 3 ステップ初期設定で、文字を読まなくても直感的に習得できます。",
+        f4_t: "16言語 + ピクセル軟解描画", f4_d: "システムフォントが欠けている端末でも内蔵 16×16 ビットマップフォントで文字化けを防止。",
+        f5_t: "コントローラー診断", f5_d: "左右スティック・トリガー入力をリアルタイム表示し、ドリフト対策も簡単。",
+        f6_t: "自由なライブラリ管理", f6_d: "ストリーミングアプリを優先表示し、外部 SD カードのローカルライブラリとも自由に連携。",
+        comp_title: "1 つの APK でほぼすべての Android 端末に対応",
+        comp_sub: "4 大アーキテクチャとフォールバックを 1 ファイルに統合。",
+        th_abi: "アーキテクチャ", th_dev: "対象デバイス", th_eng: "エンジン",
+        abi_64: "最新スマホ・タブレット・高性能携帯ゲーム機",
+        abi_32: "32bit 旧スマホ・低スペック携帯機・Android 4.1〜9",
+        abi_x64: "64bit x86 Android 環境・PC 向け実行環境",
+        abi_x86: "32bit x86 旧タブレット",
+        abi_fb: "特殊アーキテクチャやカスタム ROM", abi_fb_eng: "純 Java 自動フォールバック",
+        cta_t: "軽快なゲームホームを今すぐ体験",
+        cta_d: "MIT ライセンス・Root 不要。インストールするだけで完了。"
+      },
+      "ko": {
+        title: "GameDeck — 초경량 완전 오프라인 안드로이드 게임 런처",
+        nav_how: "사용법", nav_feat: "핵심 기능", nav_compat: "호환 기기",
+        badge: "오픈소스 · 인터넷 권한 0 · 전체 4개 아키텍처 통합",
+        hero_title: "모든 구형 폰, 태블릿, 휴대용 기기를 쾌적한 콘솔 게임 홈으로",
+        hero_sub: "900KB 미만, 무의존성 Rust 코어. 완전 오프라인, 광고 제로, Android 4.1~15 완벽 지원.",
+        btn_dl: "유니버설 APK 다운로드 (857 KB)", btn_src: "GitHub 소스 보기",
+        m_size: "통합 APK 용량", m_net: "인터넷 권한 및 광고", m_os: "지원 Android 버전", m_lang: "지원 언어 + 픽셀 폰트",
+        mock_hint: "위로: 앱 목록 · 아래/R1+↓: 퀵바 · 핀치: 메뉴", mock_add: "추가",
+        theme_try: "테마 색상 미리보기:",
+        how_title: "한눈에 이해되는 직관적인 조작",
+        how_sub: "터치와 게임패드 모두 자연스럽게 사용할 수 있습니다.",
+        h1_t: "위로 스와이프하여 앱 열기", h1_d: "부드러운 120Hz 앱 서랍. 상단에서 아래로 당겨 홈으로 복귀합니다.",
+        h2_t: "아래로 / R1+↓ 퀵 사이드바", h2_d: "밝기, 볼륨, 화면 고정, 램 정리를 빠르게 제어합니다. 게임 중에는 방해하지 않습니다.",
+        h3_t: "완벽한 게임패드 지원", h3_d: "듀얼 스틱 진단, 데드존 조절, A/B 확인 버튼 전환을 기본 내장했습니다.",
+        feat_title: "게임 성능과 저사양 기기를 위한 극한 최적화",
+        feat_sub: "불필요한 기능을 모두 덜어내고 게임에 리소스를 집중합니다.",
+        f1_t: "100% 오프라인 설계", f1_d: "INTERNET 권한 자체가 없어 광고, 추적, 로그인이 전혀 없습니다.",
+        f2_t: "게임 실행 시 즉시 메모리 확보", f2_d: "게임을 켜는 순간 배경 셰이더를 중지하고 캐시를 비워 성능을 확보합니다.",
+        f3_t: "시각적 첫 실행 가이드", f3_d: "애니메이션 기반 3단계 가이드로 글자를 읽지 않아도 바로 익힐 수 있습니다.",
+        f4_t: "16개 언어 + 픽셀 폰트 엔진", f4_d: "시스템 글꼴이 부족한 기기에서도 내장 16×16 픽셀 폰트로 깨짐 없이 표시합니다.",
+        f5_t: "내장 게임패드 테스터", f5_d: "실시간 스틱 좌표와 트리거 입력을 확인하고 쏠림 데드존을 간편히 설정합니다.",
+        f6_t: "자유로운 스트리밍 및 로컬 라이브러리", f6_d: "스트리밍 앱을 우선 배치하고 외장 TF 카드와 로컬 에뮬레이터를 자유롭게 연결합니다.",
+        comp_title: "단 하나의 APK로 거의 모든 안드로이드 기기 지원",
+        comp_sub: "4대 주요 아키텍처와 자동 폴백을 하나로 통합했습니다.",
+        th_abi: "아키텍처", th_dev: "지원 기기", th_eng: "런타임",
+        abi_64: "최신 스마트폰, 태블릿, 고성능 휴대용 콘솔",
+        abi_32: "32비트 구형 폰, 저사양 휴대용 기기, Android 4.1~9",
+        abi_x64: "64비트 x86 안드로이드 및 데스크톱 환경",
+        abi_x86: "32비트 x86 구형 태블릿",
+        abi_fb: "특수 아키텍처 및 커스텀 ROM", abi_fb_eng: "순수 Java 자동 폴백, 충돌 제로",
+        cta_t: "지금 바로 쾌적한 게임 홈을 시작하세요",
+        cta_d: "MIT 오픈소스 무료 배포, 루팅 불필요."
+      },
+      "ru": {
+        title: "GameDeck — Ультралёгкий офлайн игровой лаунчер для Android",
+        nav_how: "Как работает", nav_feat: "Возможности", nav_compat: "Совместимость",
+        badge: "Open Source · Без доступа в сеть · 4 архитектуры в одном APK",
+        hero_title: "Превратите любой телефон, планшет или портативную консоль в игровой рабочий стол",
+        hero_sub: "Менее 900 КБ на базе Rust. 100% офлайн, без рекламы, поддержка Android 4.1–15.",
+        btn_dl: "Скачать Universal APK (857 КБ)", btn_src: "Код на GitHub",
+        m_size: "Размер Universal APK", m_net: "Сетевых прав и рекламы", m_os: "Версии Android", m_lang: "Языков + пиксельный шрифт",
+        mock_hint: "Вверх: Приложения · Вниз / R1+↓: Панель · Щипок: Меню", mock_add: "Добавить",
+        theme_try: "Выберите тему:",
+        how_title: "Понятно с первого взгляда",
+        how_sub: "Удобное управление как касанием, так и геймпадом.",
+        h1_t: "Свайп вверх — все приложения", h1_d: "Плавный список 120 Гц. Потяните вниз, чтобы вернуться на главный экран.",
+        h2_t: "Свайп вниз / R1+↓ — быстрая панель", h2_d: "Яркость, громкость, блокировка ориентации и очистка ОЗУ. Не мешает в играх.",
+        h3_t: "Полная поддержка геймпадов", h3_d: "Тестер стиков и триггеров, настройка мёртвой зоны и смена кнопок A/B.",
+        feat_title: "Создано для игр и слабых устройств",
+        feat_sub: "Максимум скорости, минимум расхода памяти.",
+        f1_t: "Полностью офлайн", f1_d: "В манифесте нет права INTERNET — никакой рекламы, телеметрии и аккаунтов.",
+        f2_t: "Освобождение ОЗУ перед игрой", f2_d: "При запуске игры мгновенно отключает шейдеры обоев и очищает кэш.",
+        f3_t: "Визуальная настройка при запуске", f3_d: "Анимированный 3-шаговый гид позволяет освоить интерфейс без лишнего текста.",
+        f4_t: "16 языков + пиксельный рендер", f4_d: "Встроенный пиксельный шрифт 16×16 исключает квадратики на урезанных прошивках.",
+        f5_t: "Диагностика геймпада", f5_d: "Отображение координат стиков, нажатий L2/R2 и кодов клавиш в реальном времени.",
+        f6_t: "Стриминг и локальная библиотека", f6_d: "Приоритет приложений стриминга и свободная привязка локальных папок на SD-карте.",
+        comp_title: "Один APK для почти любого устройства Android",
+        comp_sub: "Все 4 основные архитектуры и резервный режим в одном компактном файле.",
+        th_abi: "Архитектура", th_dev: "Устройства", th_eng: "Движок",
+        abi_64: "Современные смартфоны, планшеты и консоли",
+        abi_32: "Старые 32-битные телефоны и бюджетные консоли (Android 4.1–9)",
+        abi_x64: "64-битные x86 Android устройства и ПК-среды",
+        abi_x86: "Старые 32-битные x86 планшеты",
+        abi_fb: "Редкие архитектуры и кастомные ROM", abi_fb_eng: "Автоматический Java-резерв без сбоев",
+        cta_t: "Попробуйте GameDeck прямо сейчас",
+        cta_d: "Бесплатно по лицензии MIT. Root не требуется."
+      },
+      "es": {
+        title: "GameDeck — Lanzador de juegos offline ultraligero para Android",
+        nav_how: "Cómo funciona", nav_feat: "Funciones", nav_compat: "Compatibilidad",
+        badge: "Código abierto · 0 permisos de red · APK Universal",
+        hero_title: "Convierte cualquier móvil, tablet o portátil en un escritorio de juegos",
+        hero_sub: "Menos de 900 KB con núcleo en Rust. 100% sin conexión, sin anuncios y compatible con Android 4.1 a 15.",
+        btn_dl: "Descargar APK Universal (857 KB)", btn_src: "Ver en GitHub",
+        m_size: "Tamaño APK Universal", m_net: "Permisos de red y anuncios", m_os: "Soporte Android", m_lang: "Idiomas + fuente píxel",
+        mock_hint: "Arriba: Apps · Abajo / R1+↓: Barra rápida · Pellizco: Menú", mock_add: "Añadir",
+        theme_try: "Prueba el color del tema:",
+        how_title: "Intuitivo en 30 segundos",
+        how_sub: "Navegación fluida tanto por pantalla táctil como con mando.",
+        h1_t: "Desliza arriba para tus apps", h1_d: "Cajón fluido a 120Hz. Desliza hacia abajo desde arriba para volver al inicio.",
+        h2_t: "Desliza abajo / R1+↓ Barra rápida", h2_d: "Brillo, volumen, rotación y limpieza de RAM al instante, sin estorbar en juegos.",
+        h3_t: "Control total con mando", h3_d: "Probador visual de joysticks, zona muerta anti-drift y cambio de botones A/B.",
+        feat_title: "Diseñado para el rendimiento y hardware antiguo",
+        feat_sub: "Cero consumo innecesario para que tus juegos vayan siempre fluidos.",
+        f1_t: "100% sin conexión", f1_d: "Sin permiso INTERNET. Cero anuncios, cero rastreo y sin cuentas.",
+        f2_t: "Prioridad total al juego", f2_d: "Detiene los fondos animados y libera caché en cuanto abres un juego.",
+        f3_t: "Guía inicial visual", f3_d: "Asistente gráfico animado de 3 pasos, fácil de entender sin leer textos largos.",
+        f4_t: "16 idiomas + fuente píxel 16×16", f4_d: "Renderizado por software automático si el sistema carece de fuentes.",
+        f5_t: "Diagnóstico de mando", f5_d: "Visualiza ejes de palancas, gatillos L2/R2 y códigos de botones en vivo.",
+        f6_t: "Streaming y biblioteca abierta", f6_d: "Prioriza apps de streaming y enlaza tarjetas SD externas y portadas locales.",
+        comp_title: "Un solo APK para casi cualquier Android",
+        comp_sub: "Las 4 arquitecturas principales y respaldo automático en un archivo diminuto.",
+        th_abi: "Arquitectura", th_dev: "Dispositivos", th_eng: "Motor",
+        abi_64: "Móviles modernos, tablets y consolas portátiles",
+        abi_32: "Teléfonos antiguos de 32 bits y dispositivos Android 4.1–9",
+        abi_x64: "Dispositivos Android x86 de 64 bits",
+        abi_x86: "Tablets antiguas x86 de 32 bits",
+        abi_fb: "Arquitecturas poco comunes o ROMs modificadas", abi_fb_eng: "Respaldo Java automático sin cierres",
+        cta_t: "Da nueva vida a tu dispositivo Android",
+        cta_d: "Gratis bajo licencia MIT. Sin necesidad de Root."
+      },
+      "fr": {
+        title: "GameDeck — Lanceur de jeux hors-ligne ultra-léger pour Android",
+        nav_how: "Prise en main", nav_feat: "Atouts", nav_compat: "Compatibilité",
+        badge: "Open Source · 0 permission réseau · APK Universel",
+        hero_title: "Transformez tout smartphone, tablette ou console en bureau de jeu fluide",
+        hero_sub: "Moins de 900 Ko, moteur Rust sans dépendance. 100% hors-ligne, sans pub, Android 4.1 à 15.",
+        btn_dl: "Télécharger l'APK Universel (857 Ko)", btn_src: "Voir sur GitHub",
+        m_size: "Taille APK Universel", m_net: "Pubs & accès réseau", m_os: "Versions Android", m_lang: "Langues + police pixel",
+        mock_hint: "Haut : Apps · Bas / R1+↓ : Barre rapide · Pincer : Menu", mock_add: "Ajouter",
+        theme_try: "Tester les thèmes :",
+        how_title: "Compris en 30 secondes",
+        how_sub: "Pensé pour une navigation naturelle au tactile comme à la manette.",
+        h1_t: "Glissez vers le haut : Applications", h1_d: "Tiroir fluide 120 Hz. Tirez vers le bas pour revenir à l'accueil.",
+        h2_t: "Glissez vers le bas / R1+↓ : Barre rapide", h2_d: "Luminosité, volume, orientation et nettoyage RAM sans jamais gêner en jeu.",
+        h3_t: "Contrôle complet manette & tactile", h3_d: "Testeur de sticks, zone morte anti-drift et inversion des boutons A/B.",
+        feat_title: "Conçu pour la performance et les anciens appareils",
+        feat_sub: "Zéro surcharge pour réserver toute la puissance à vos jeux.",
+        f1_t: "100% hors-ligne", f1_d: "Aucune permission INTERNET. Zéro publicité, zéro télémétrie, aucun compte.",
+        f2_t: "Mémoire dédiée au jeu", f2_d: "Coupe les shaders du fond d'écran et vide le cache dès le lancement d'un jeu.",
+        f3_t: "Accueil visuel animé", f3_d: "Guide graphique en 3 étapes compréhensible immédiatement sans texte complexe.",
+        f4_t: "16 langues + rendu pixel 16×16", f4_d: "Bascule automatiquement sur la police pixel intégrée si le système manque de glyphes.",
+        f5_t: "Diagnostic manette", f5_d: "Visualisation en direct des sticks, gâchettes L2/R2 et touches.",
+        f6_t: "Streaming & bibliothèque locale", f6_d: "Met en avant vos apps de streaming et gère librement vos cartes SD locales.",
+        comp_title: "Un seul APK pour presque tous les appareils Android",
+        comp_sub: "4 architectures natives et mode de secours intégrés dans un seul fichier.",
+        th_abi: "Architecture", th_dev: "Appareils", th_eng: "Moteur",
+        abi_64: "Smartphones modernes, tablettes et consoles portables",
+        abi_32: "Anciens téléphones 32 bits et appareils Android 4.1–9",
+        abi_x64: "Appareils Android x86 64 bits",
+        abi_x86: "Anciennes tablettes x86 32 bits",
+        abi_fb: "Architectures rares ou ROM personnalisées", abi_fb_eng: "Secours Java automatique sans crash",
+        cta_t: "Essayez GameDeck dès maintenant",
+        cta_d: "Gratuit sous licence MIT. Sans Root."
+      },
+      "de": {
+        title: "GameDeck — Ultraleichter Offline-Spiele-Launcher für Android",
+        nav_how: "Bedienung", nav_feat: "Funktionen", nav_compat: "Kompatibilität",
+        badge: "Open Source · 0 Netzwerk-Rechte · Universal-APK",
+        hero_title: "Mach jedes Handy, Tablet oder Handheld zu einer flüssigen Spiele-Oberfläche",
+        hero_sub: "Unter 900 KB mit Rust-Kern ohne Abhängigkeiten. 100% offline, werbefrei, für Android 4.1 bis 15.",
+        btn_dl: "Universal-APK laden (857 KB)", btn_src: "Auf GitHub ansehen",
+        m_size: "Universal-APK-Größe", m_net: "Werbung & Internetrechte", m_os: "Android-Versionen", m_lang: "Sprachen + Pixelfont",
+        mock_hint: "Hoch: Apps · Runter / R1+↓: Schnellleiste · Pinch: Menü", mock_add: "Neu",
+        theme_try: "Farbschema testen:",
+        how_title: "In 30 Sekunden intuitiv bedienbar",
+        how_sub: "Perfekt abgestimmt auf Touchscreen und Gamepad.",
+        h1_t: "Hochwischen für alle Apps", h1_d: "Flüssige 120Hz-App-Liste. Zum Zurückkehren einfach herunterziehen.",
+        h2_t: "Runterwischen / R1+↓ Schnellleiste", h2_d: "Helligkeit, Lautstärke, Ausrichtung und RAM-Reinigung ohne Spiele zu überlagern.",
+        h3_t: "Volle Gamepad-Steuerung", h3_d: "Stick-Tester, Totzonen-Regler und sofortiger A/B-Tastentausch integriert.",
+        feat_title: "Gebaut für Spieleleistung & ältere Hardware",
+        feat_sub: "Kein Ballast — maximale Leistung für deine Spiele.",
+        f1_t: "100% Offline per System", f1_d: "Keine INTERNET-Berechtigung. Keine Werbung, kein Tracking, kein Login.",
+        f2_t: "RAM-Freigabe beim Spielstart", f2_d: "Stoppt Hintergrund-Shader und leert Caches sofort beim Starten eines Spiels.",
+        f3_t: "Visuelle Ersteinrichtung", f3_d: "Animierte 3-Schritt-Einführung — sofort verständlich ohne lange Erklärungen.",
+        f4_t: "16 Sprachen + 16×16 Pixelfont", f4_d: "Automatischer Pixel-Fallback verhindert fehlende Zeichen auf reduzierten Systemen.",
+        f5_t: "Gamepad-Diagnose", f5_d: "Live-Anzeige für beide Sticks, Trigger und Tastencodes.",
+        f6_t: "Streaming & lokale Bibliothek", f6_d: "Priorisiert Streaming-Apps und unterstützt externe SD-Karten samt lokalen Covern.",
+        comp_title: "Eine APK für nahezu jedes Android-Gerät",
+        comp_sub: "Alle 4 Hauptarchitekturen plus Fallback in einer winzigen Datei.",
+        th_abi: "Architektur", th_dev: "Geräte", th_eng: "Engine",
+        abi_64: "Moderne Smartphones, Tablets & portable Konsolen",
+        abi_32: "Ältere 32-Bit-Handys & Android 4.1–9 Geräte",
+        abi_x64: "64-Bit x86 Android-Geräte",
+        abi_x86: "Ältere 32-Bit x86 Tablets",
+        abi_fb: "Seltene Architekturen & Custom ROMs", abi_fb_eng: "Automatischer Java-Fallback",
+        cta_t: "Starte jetzt mit GameDeck",
+        cta_d: "Kostenlos unter MIT-Lizenz. Kein Root erforderlich."
+      },
+      "pt": {
+        title: "GameDeck — Launcher de jogos offline ultraleve para Android",
+        nav_how: "Como usar", nav_feat: "Recursos", nav_compat: "Compatibilidade",
+        badge: "Open Source · 0 Permissões de Rede · APK Universal",
+        hero_title: "Transforme qualquer celular, tablet ou portátil em um console de jogos fluido",
+        hero_sub: "Menos de 900 KB com núcleo em Rust. 100% offline, sem anúncios e compatível com Android 4.1 a 15.",
+        btn_dl: "Baixar APK Universal (857 KB)", btn_src: "Ver no GitHub",
+        m_size: "Tamanho do APK Universal", m_net: "Permissões de rede e anúncios", m_os: "Suporte Android", m_lang: "Idiomas + fonte pixel",
+        mock_hint: "Cima: Apps · Baixo / R1+↓: Barra rápida · Pinça: Menu", mock_add: "Adicionar",
+        theme_try: "Testar cores do tema:",
+        how_title: "Intuitivo em 30 segundos",
+        how_sub: "Controle natural tanto no toque quanto no controle.",
+        h1_t: "Deslize para cima: Todos os apps", h1_d: "Gaveta fluida a 120Hz. Puxe para baixo para voltar ao início.",
+        h2_t: "Deslize para baixo / R1+↓ Barra rápida", h2_d: "Brilho, volume, rotação e limpeza de RAM sem atrapalhar durante o jogo.",
+        h3_t: "Suporte completo a controles", h3_d: "Testador visual de analógicos, zona morta e troca rápida dos botões A/B.",
+        feat_title: "Feito para desempenho e aparelhos antigos",
+        feat_sub: "Sem peso extra: toda a memória fica livre para seus jogos.",
+        f1_t: "100% Offline", f1_d: "Sem permissão INTERNET. Sem anúncios, sem rastreamento e sem login.",
+        f2_t: "Prioridade total ao jogo", f2_d: "Pausa animações e libera cache automaticamente ao abrir qualquer jogo.",
+        f3_t: "Guia visual inicial", f3_d: "Introdução animada em 3 passos, fácil de entender sem precisar ler manuais.",
+        f4_t: "16 idiomas + fonte pixel 16×16", f4_d: "Fallback automático por software evita quadrados de texto em ROMs reduzidas.",
+        f5_t: "Diagnóstico de controle", f5_d: "Veja eixos dos analógicos, gatilhos L2/R2 e teclas em tempo real.",
+        f6_t: "Streaming e biblioteca aberta", f6_d: "Destaca apps de streaming e integra cartões SD externos com capas offline.",
+        comp_title: "Um único APK para quase todo Android",
+        comp_sub: "As 4 principais arquiteturas e fallback automático em um único arquivo.",
+        th_abi: "Arquitetura", th_dev: "Dispositivos", th_eng: "Motor",
+        abi_64: "Celulares modernos, tablets e portáteis",
+        abi_32: "Celulares antigos 32-bit e Android 4.1–9",
+        abi_x64: "Dispositivos Android x86 64-bit",
+        abi_x86: "Tablets antigos x86 32-bit",
+        abi_fb: "Arquiteturas raras ou ROMs modificadas", abi_fb_eng: "Fallback Java automático sem travar",
+        cta_t: "Experimente o GameDeck agora",
+        cta_d: "Gratuito sob licença MIT. Não precisa de Root."
+      }
+    };
+
+    const COUNTRY_TO_LANG = {
+      CN: "zh-CN", SG: "zh-CN",
+      TW: "zh-TW", HK: "zh-TW", MO: "zh-TW",
+      JP: "ja", KR: "ko",
+      RU: "ru", BY: "ru", KZ: "ru", KG: "ru",
+      ES: "es", MX: "es", AR: "es", CO: "es", CL: "es", PE: "es",
+      FR: "fr", BE: "fr", LU: "fr",
+      DE: "de", AT: "de", CH: "de",
+      BR: "pt", PT: "pt"
+    };
+
+    function mapBrowserLang() {
+      const raw = (navigator.language || "en").toLowerCase();
+      if (raw.startsWith("zh")) return (raw.includes("tw") || raw.includes("hk") || raw.includes("mo") || raw.includes("hant")) ? "zh-TW" : "zh-CN";
+      const base = raw.split("-")[0];
+      return DICT[base] ? base : "en";
+    }
+
+    function applyLanguage(code) {
+      const lang = DICT[code] ? code : "en";
+      const pack = DICT[lang];
+      document.documentElement.lang = lang;
+      document.title = pack.title;
+      document.getElementById("lang-select").value = lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (pack[k]) el.textContent = pack[k];
+      });
+    }
+
+    // 1. Instant first paint from saved preference or browser locale
+    const saved = localStorage.getItem("gamedeck_lang");
+    applyLanguage(saved || mapBrowserLang());
+
+    // 2. Non-blocking IP geolocation language detection (only if user hasn't manually overridden)
+    if (!saved) {
+      (async function detectByIp() {
+        const endpoints = [
+          { url: "https://get.geojs.io/v1/ip/country.json", pick: d => d && d.country },
+          { url: "https://ipwho.is/", pick: d => d && d.country_code }
+        ];
+        for (const ep of endpoints) {
+          try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 2200);
+            const resp = await fetch(ep.url, { signal: ctrl.signal });
+            clearTimeout(timer);
+            if (!resp.ok) continue;
+            const data = await resp.json();
+            const cc = (ep.pick(data) || "").toUpperCase();
+            if (cc) {
+              applyLanguage(COUNTRY_TO_LANG[cc] || "en");
+              break;
+            }
+          } catch (_) {}
+        }
+      })();
+    }
+
+    document.getElementById("lang-select").addEventListener("change", e => {
+      localStorage.setItem("gamedeck_lang", e.target.value);
+      applyLanguage(e.target.value);
+    });
+
+    // Subtle GPU-friendly starlight wave background + interactive theme swatches
     (function () {
-      const c = document.getElementById('wave-bg');
-      const ctx = c.getContext('2d');
-      let w = 0, h = 0, t = 0, accent = '#38bdf8', dark = '#020714', mid = '#081736';
+      const c = document.getElementById("bg-canvas");
+      const ctx = c.getContext("2d");
+      let w = 0, h = 0, t = 0, b0 = "#04070f", b1 = "#0b1529", acc = "#38bdf8";
       function resize() { w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
-      window.addEventListener('resize', resize); resize();
-      function draw() {
-        t += 0.012;
+      window.addEventListener("resize", resize); resize();
+      function loop() {
+        t += 0.01;
         const g = ctx.createLinearGradient(0, 0, 0, h);
-        g.addColorStop(0, dark); g.addColorStop(0.65, mid); g.addColorStop(1, dark);
+        g.addColorStop(0, b0); g.addColorStop(0.65, b1); g.addColorStop(1, b0);
         ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 1.3;
         for (let i = 0; i < 4; i++) {
           ctx.beginPath();
-          ctx.strokeStyle = accent;
-          ctx.globalAlpha = 0.14 + i * 0.04;
+          ctx.strokeStyle = acc;
+          ctx.globalAlpha = 0.12 + i * 0.035;
           for (let x = 0; x <= w; x += 28) {
-            const y = h * (0.64 + i * 0.045) + Math.sin(x * 0.004 + t + i * 1.1) * 26 + Math.cos(x * 0.008 - t * 0.7) * 10;
+            const y = h * (0.64 + i * 0.045) + Math.sin(x * 0.004 + t + i * 1.1) * 24 + Math.cos(x * 0.008 - t * 0.65) * 9;
             if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
           ctx.stroke();
         }
         ctx.globalAlpha = 1;
-        requestAnimationFrame(draw);
+        requestAnimationFrame(loop);
       }
-      draw();
+      loop();
 
-      // Interactive Theme Switcher
-      document.querySelectorAll('.swatch').forEach(el => {
-        el.addEventListener('click', () => {
-          document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
-          el.classList.add('active');
-          dark = el.dataset.dark; mid = el.dataset.mid; accent = el.dataset.acc;
-          document.documentElement.style.setProperty('--bg-dark', dark);
-          document.documentElement.style.setProperty('--bg-mid', mid);
-          document.documentElement.style.setProperty('--accent', accent);
-          document.documentElement.style.setProperty('--accent-bright', el.dataset.b);
+      document.querySelectorAll(".swatch").forEach(el => {
+        el.addEventListener("click", () => {
+          document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+          el.classList.add("active");
+          b0 = el.dataset.b0; b1 = el.dataset.b1; acc = el.dataset.acc;
+          document.documentElement.style.setProperty("--bg-0", b0);
+          document.documentElement.style.setProperty("--bg-1", b1);
+          document.documentElement.style.setProperty("--accent", acc);
+          document.documentElement.style.setProperty("--accent-bright", el.dataset.br);
         });
       });
-
-      // Bilingual Switcher
-      let lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
-      function applyLang() {
-        document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-        document.querySelectorAll('[data-zh]').forEach(el => {
-          el.innerHTML = el.dataset[lang];
-        });
-      }
-      document.getElementById('lang-toggle').addEventListener('click', () => {
-        lang = lang === 'zh' ? 'en' : 'zh';
-        applyLang();
-      });
-      applyLang();
     })();
   </script>
 </body>

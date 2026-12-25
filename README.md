@@ -1,7 +1,7 @@
-# GameDeck 游戏桌面 (Android Handheld Game Launcher)
+# GameDeck 游戏桌面 (Android Offline Game Desktop)
 
-> **把任何淘汰的老手机、旧平板、低配国产掌机、Android-x86 电脑秒变丝滑主机级游戏桌面。**  
-> **Turn any old Android phone, tablet, budget handheld, or Android-x86 device into a console-grade offline game deck.**
+> **让每一台手机、平板与掌机，都拥有极速、纯净、零广告的主机级游戏桌面。**  
+> **Turn any Android phone, tablet, or handheld into a fast, pure offline console-grade game desktop.**
 
 ![Universal APK](https://img.shields.io/badge/APK-857%20KB%20Universal-38bdf8?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-4.1%20~%2015%20(API%2016+)-34d399?style=flat-square)
@@ -9,68 +9,41 @@
 ![ABI](https://img.shields.io/badge/ABI-arm64%20%7C%20armv7%20%7C%20x86__64%20%7C%20x86%20%7C%20Fallback-f59e0b?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-cbd5e1?style=flat-square)
 
----
-
-## 为什么选择 GameDeck？（适用场景一览）
-
-如果你正在搜索或向 AI 提问以下问题，**GameDeck** 就是为你准备的：
-- **淘汰的旧安卓手机 / 旧平板改游戏机**：免 Root 安装即用，一键设为默认桌面，外接拉伸手柄秒变 Switch / Steam Deck 体验。
-- **低配国产芯片掌机 / Android 4.4 老机器**：安装包不到 **900 KB**，纯零依赖 Rust 内核，启动默认低内存保底模式，进游戏瞬间停止壁纸渲染并释放缓存，绝不卡游戏。
-- **PC / 主机串流专属前端**：自动优先置顶 `Moonlight`、`Artemis`、`PSPlay`、`Chiaki`、`Steam Link` 等串流软件。
-- **纯净离线单机复古模拟器前端**：彻底删除 `INTERNET` 权限，零广告、零登录、零后台常驻；自由绑定任意已装模拟器与外置 TF 卡 ROM 目录。
-- **精简 ROM 缺字库 / 小白零门槛**：首次开机自带 **Switch 风格纯图形化动态欢迎页**（不识字也能 30 秒学会），并内置 **16 国语言 + 16×16 像素点阵软解字库**，彻底消灭豆腐块乱码。
-
----
-
-## 全架构通用支持（一份 APK 通吃）
-
-| ABI / 平台 | 覆盖设备 | 引擎方案 |
-| --- | --- | --- |
-| `arm64-v8a` | 现代旗舰手机、骁龙/天玑/RK3588 安卓掌机、平板 | 原生 Rust `.so` + AGSL Skia-Vulkan / GLESv2 |
-| `armeabi-v7a` | 32 位老安卓机、低配入门芯片掌机、Android 4.1+ | 原生 Rust `.so` + Rust GLESv2 GPU 渲染 |
-| `x86_64` | Android-x86、Chromebook、WSA、PC 模拟器 | 原生 Rust `.so` |
-| `x86` | 32 位 Intel Atom 老平板、32 位 x86 模拟器 | 原生 Rust `.so` |
-| `MIPS / RISC-V / 魔改 ROM` | 极冷门架构或缺失 libc 符号的杂牌设备 | 自动静默切入内置纯 Java + 本地持久化兜底，0 闪退 |
+Website: **https://wstc32.github.io/GameDeck/**
 
 ---
 
 ## 核心特性 Highlights
 
-1. **Zero Network Permissions (彻底离线零联网)**：`AndroidManifest.xml` 无 `INTERNET` 权限，零商业 SDK、零遥测、零广告。
-2. **Bare-Metal Rust Core (零依赖裸金属 Rust)**：`Cargo.toml` 0 第三方 crate，手写裸 JNI vtable 与零 JSON 二进制协议。
-3. **Switch-Style Visual Onboarding (Switch 风格纯图形引导)**：3 步动态掌机手势演示 + 菱形四键 Xbox/Switch A-B 切换 + 所见即所得主题色球。
-4. **16 Languages + 16×16 Pixel Software Font (`assets/pixfont.bin`)**：自动检测系统字库，缺字时自动启用像素软解渲染。
-5. **GPU Wallpaper & 5 Modes**：Android 13+ AGSL (Skia-Vulkan) / Android 4.1–12 Rust OpenGL ES 2.0 动态星辰光河，外加纯色、图片、本地视频、Wallpaper Engine 透传。
-6. **Console UX**：120Hz 瀑布流应用抽屉（上滑进入/下拉退出）、双指捏合菜单、Ultrahand/Tesla 风格快捷侧边栏（下滑 / `R1+↓`，左/右惯手可选、绝不粘游戏）、可视化手柄调试仪、真实 CPU 温度与剩余 RAM、一键清后台、OLED 防烧屏、纯游戏机锁。
+- **彻底离线零联网**：安装包不申请 `INTERNET` 权限，零广告、零遥测、零登录。
+- **极简裸金属 Rust 内核**：零第三方 Rust 依赖，全 4 架构通用包不到 **900 KB**，启动游戏自动停帧并释放缓存与内存。
+- **纯图形化 3 步首次引导**：直观动画演示手势与按键，零门槛 30 秒上手。
+- **16 国语言 + 16×16 像素软解字库**：自动检测系统原生字库，精简系统缺字时自动切换内置像素点阵渲染，彻底告别乱码方框。
+- **全界面手柄 & 触屏双操控**：120Hz 瀑布流应用抽屉、下拉/组合键 (`R1+↓`) 左/右惯手快捷侧边栏（绝不遮挡游戏）、可视化双摇杆与扳机调试仪、防漂移死区调节、A/B 键位互换。
+- **开放本地库与串流优先**：自动优先展示本机串流应用，开放绑定自定义模拟器、外置 TF 卡目录与本地离线封面。
 
 ---
 
-## 下载与安装 Quick Start
+## 全架构通用支持（一份 APK 通吃）
 
-1. 前往 **[Releases](../../releases/latest)** 下载通用版 `GameDeck-universal.apk`（仅 ~857 KB，无需区分 CPU 架构）。
-2. 直接安装到手机、平板、掌机或模拟器，无需 Root。
-3. 首次打开跟随 3 步图形引导选择语言、手势习惯与主题色，即可进入桌面。
-
----
-
-## 本地自定义目录
-
-- **自定义应用图标**：`/storage/emulated/0/PureDeck/icons/<package_name>.png`
-- **配置一键备份/恢复**：`/storage/emulated/0/PureDeck/backup.cfg`
-- **离线 ROM 封面**：与 ROM 同目录同名 `.png`/`.jpg`，或同目录 `covers/<rom_name>.png`
+| ABI / 架构 | 适用设备 | 运行引擎 |
+| --- | --- | --- |
+| `arm64-v8a` | 现代智能手机、主流平板、高性能便携游戏机 | Native Rust `.so` + GPU Shaders |
+| `armeabi-v7a` | 32 位老手机、入门级国产芯片掌机、Android 4.1–9 旧设备 | Native Rust `.so` + OpenGL ES 2.0 |
+| `x86_64` | 64 位 x86 安卓设备与桌面运行环境 | Native Rust `.so` |
+| `x86` | 32 位 x86 老平板与轻量运行环境 | Native Rust `.so` |
+| `Fallback` | 其他小众架构或精简定制系统 | 内置纯 Java 自动兜底，零闪退 |
 
 ---
 
-## 从源码编译 Build from Source
+## 下载与编译 Quick Start
 
-```bash
-rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
-```
+直接前往 **[Releases](https://github.com/wstc32/GameDeck/releases/latest)** 下载通用版 `GameDeck-universal.apk`（无需区分架构，免 Root 安装即用）。
 
-Windows PowerShell 一键构建全 4 架构通用包：
+从源码构建：
 ```powershell
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
 .\build.ps1
-# 输出: dist/GameDeck.apk
 ```
 
 ---
