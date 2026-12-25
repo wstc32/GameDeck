@@ -391,7 +391,7 @@ public class LauncherView extends View {
             "  // 2. 抗锯齿平滑丝绸光河 (消除大屏高频波纹与摩尔纹)\n" +
             "  float arch = -sin(clamp(p.x, 0.0, 1.0) * 3.14159) * 0.09 * uDepth;\n" +
             "  float boost = 1.0 + 0.48 * uDepth;\n" +
-            "  float pxScale = clamp(720.0 / max(uRes.y, 360.0), 0.45, 1.25);\n" +
+            "  float pxScale = clamp(720.0 / max(uRes.y, 240.0), 0.18, 1.35);\n" +
             "  for (int i = 0; i < 6; i++) {\n" +
             "    float fi = float(i);\n" +
             "    float y0 = 0.65 + fi * 0.036 + arch;\n" +
@@ -917,35 +917,52 @@ public class LauncherView extends View {
                 cRight = dc.getSafeInsetRight();
             }
         }
-        // 为圆角折角屏/挖孔屏强制留出充足上下左右安全空间
-        safeTopPx = Math.max(cTop, dp(14));
-        safeBottomPx = Math.max(cBot, dp(10));
-        safeLeftPx = Math.max(cLeft, dp(26));
-        safeRightPx = Math.max(cRight, dp(26));
+        int w = getWidth(), h = getHeight();
+        // 圆形表盘 (儿童/智能手表): 自动按内接正方形公式 (1 - sqrt(2)/2)/2 ≈ 0.1464 内收，绝不切角！
+        float roundPad = 0f;
+        if (Build.VERSION.SDK_INT >= 23 && getResources().getConfiguration().isScreenRound() && w > 0 && h > 0) {
+            roundPad = Math.min(w, h) * 0.1464f;
+        }
+        // 超宽电影院荧幕 / 32:9 带鱼屏 (宽高比 > 2.35): 自动增加舒适视觉护边，防止 UI 拉扯过宽
+        float cinemaSidePad = 0f;
+        if (w > 0 && h > 0 && ((float) w / h) > 2.35f) {
+            cinemaSidePad = (w - h * 2.25f) * 0.35f;
+        }
+        // 为圆角折角屏/挖孔屏/圆形表盘/影院巨幕动态计算四边安全留白
+        safeTopPx = Math.max(Math.max(cTop, roundPad), dp(14));
+        safeBottomPx = Math.max(Math.max(cBot, roundPad), dp(10));
+        safeLeftPx = Math.max(Math.max(cLeft, Math.max(roundPad, cinemaSidePad)), dp(26));
+        safeRightPx = Math.max(Math.max(cRight, Math.max(roundPad, cinemaSidePad)), dp(26));
     }
 
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        // 大平板 / 折叠屏 / 电视大屏 / 极矮老屏全局自适应缩放 (告别大平板密密麻麻小字与矮屏裁切)
+        // 连续物理比例自适应：从 240px 儿童手表 (0.42x) 到 4K/8K 电影院巨幕 (6.0x) 全覆盖
         float density = Math.max(0.5f, getResources().getDisplayMetrics().density);
         float shortDp = Math.min(w, h) / density;
         if (shortDp < 365f) {
-            uiScale = Math.max(0.78f, shortDp / 380f);
+            uiScale = Math.max(0.42f, shortDp / 380f);
         } else if (shortDp > 440f) {
-            uiScale = Math.min(2.15f, 1.0f + (shortDp - 420f) / 500f);
+            uiScale = Math.min(6.0f, shortDp / 400f);
         } else {
             uiScale = 1.0f;
         }
         updateSafeInsets(null);
-        // 按缩放后的有效宽 dp 适配列数，大平板保持 4~5 列大号舒展磁贴
+        // 按缩放后的有效宽 dp 适配列数：手表 1~2 列、手机 3~4 列、平板/影院巨幕 4~6 列
         float effWidthDp = (w / density) / uiScale;
-        int cols = effWidthDp < 540f ? 3 : (effWidthDp < 860f ? 4 : 5);
+        int cols = effWidthDp < 240f ? 1
+                : (effWidthDp < 420f ? 2
+                : (effWidthDp < 540f ? 3
+                : (effWidthDp < 860f ? 4
+                : (effWidthDp < 1180f ? 5 : 6))));
         if (cols != gridColumns) {
             gridColumns = cols;
             listener.onColumnsAdapted(cols);
         }
     }
+
+    public float getUiScale() { return uiScale; }
 
     /**
      * 零 JSON 紧凑状态更新: 直接接收 Rust int[11] 头 + \x1e/\x1f 扁平列表
@@ -1437,7 +1454,7 @@ public class LauncherView extends View {
         textPaint.setColor(0xD8FFFFFF);
         canvas.drawText(timeStr, safeLeftPx, y, textPaint);
 
-        if (showHwStats && !hwStatsText.isEmpty()) {
+        if (showHwStats && !hwStatsText.isEmpty() && (w - safeLeftPx - safeRightPx) >= dp(240)) {
             textPaint.setTypeface(Typeface.DEFAULT);
             textPaint.setTextSize(dp(10));
             textPaint.setColor(0x99FFFFFF);

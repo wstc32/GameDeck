@@ -278,8 +278,10 @@ public class MainActivity extends Activity implements LauncherView.Listener {
 
     private void applyOrientationLock() {
         if (!rustReady) return;
-        // 平板分屏 / 自由小窗模式下不强锁方向，避免黑边闪烁
+        // 平板分屏 / 自由小窗模式 或 极小屏儿童手表 (短边 < 280dp) 不强锁横屏，尊重自然方向
         if (Build.VERSION.SDK_INT >= 24 && isInMultiWindowMode()) return;
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        if (Math.min(dm.widthPixels, dm.heightPixels) / Math.max(0.5f, dm.density) < 280f) return;
         int[] hdr = RustCore.getHeader();
         int mode = hdr.length >= 14 ? hdr[13] : 0;
         int req = mode == 1 ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
@@ -541,7 +543,10 @@ public class MainActivity extends Activity implements LauncherView.Listener {
         if (pkg == null || pkg.isEmpty() || !isForeground) return;
         if (iconCache.get(pkg) != null || !loadingIcons.add(pkg)) return;
 
-        final int iconPx = lowEndMode ? 64 : 112;
+        float uiS = launcherView != null ? launcherView.getUiScale() : 1.0f;
+        // 极限自适应图标分辨率：儿童手表 48px 极省内存，手机 112px，4K/8K 巨幕自动 256px 超清无马赛克
+        final int iconPx = lowEndMode ? Math.max(48, Math.min(96, (int) (64 * uiS)))
+                : Math.max(64, Math.min(256, (int) (112 * uiS)));
 
         executor.execute(() -> {
             try {
