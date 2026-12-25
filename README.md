@@ -13,6 +13,16 @@ Website: **https://wstc32.github.io/GameDeck/**
 
 ---
 
+## 真机实拍截图 Screenshots (Tablet 1920×1200)
+
+| 首页桌面 Home | 全部应用抽屉 App Drawer |
+| :---: | :---: |
+| ![Home](docs/screenshots/home.webp) | ![Drawer](docs/screenshots/drawer.webp) |
+| **快捷侧边栏 Quick Sidebar** | **首次默认桌面引导 Onboarding** |
+| ![Sidebar](docs/screenshots/sidebar.webp) | ![Onboarding](docs/screenshots/onboarding.webp) |
+
+---
+
 ## 核心特性 Highlights
 
 - **彻底离线零联网**：安装包不申请 `INTERNET` 权限，零广告、零遥测、零登录。

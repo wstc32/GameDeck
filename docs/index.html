@@ -268,6 +268,17 @@
     th { font-weight: 700; color: var(--accent-bright); background: rgba(255,255,255,0.03); }
     tr:last-child td { border-bottom: none; }
 
+    /* Real Device Gallery */
+    .shot-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    @media (max-width: 720px) { .shot-grid { grid-template-columns: 1fr; } }
+    .shot-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      overflow: hidden; transition: transform .2s, border-color .2s;
+    }
+    .shot-card:hover { transform: translateY(-3px); border-color: rgba(56,189,248,0.45); }
+    .shot-card img { width: 100%; display: block; aspect-ratio: 16 / 10; object-fit: cover; }
+    .shot-cap { padding: 12px 16px; font-size: 13.5px; font-weight: 700; color: #e2e8f0; }
+
     /* Bottom CTA */
     .cta-panel {
       text-align: center; padding: 48px 24px; border-radius: 26px;
@@ -389,6 +400,31 @@
       </div>
     </section>
 
+    <section id="gallery">
+      <div class="sec-head">
+        <h2 data-i18n="gal_title">Real Device Screenshots</h2>
+        <p data-i18n="gal_sub">Captured directly on an Android tablet with adaptive scaling and uniform rounded icons.</p>
+      </div>
+      <div class="shot-grid">
+        <figure class="shot-card">
+          <img src="./screenshots/home.webp" alt="GameDeck Home Screen" loading="lazy" />
+          <figcaption class="shot-cap" data-i18n="g1"></figcaption>
+        </figure>
+        <figure class="shot-card">
+          <img src="./screenshots/drawer.webp" alt="GameDeck App Drawer" loading="lazy" />
+          <figcaption class="shot-cap" data-i18n="g2"></figcaption>
+        </figure>
+        <figure class="shot-card">
+          <img src="./screenshots/sidebar.webp" alt="GameDeck Quick Sidebar" loading="lazy" />
+          <figcaption class="shot-cap" data-i18n="g3"></figcaption>
+        </figure>
+        <figure class="shot-card">
+          <img src="./screenshots/onboarding.webp" alt="GameDeck First Launch Onboarding" loading="lazy" />
+          <figcaption class="shot-cap" data-i18n="g4"></figcaption>
+        </figure>
+      </div>
+    </section>
+
     <section id="features">
       <div class="sec-head">
         <h2 data-i18n="feat_title"></h2>
@@ -481,7 +517,9 @@
         abi_x86: "32 位 x86 架构老平板与轻量运行环境",
         abi_fb: "其他小众架构或精简定制系统", abi_fb_eng: "内置纯 Java 自动兜底，零闪退",
         cta_t: "立即体验纯净极速的游戏桌面",
-        cta_d: "完全免费、MIT 协议开源，无需 Root，下载即装即用。"
+        cta_d: "完全免费、MIT 协议开源，无需 Root，下载即装即用。",
+        gal_title: "真机实拍效果", gal_sub: "采集自 1920×1200 安卓平板：大屏等比自适配、统一圆角图标与细腻星辰光河。",
+        g1: "首页桌面 · 星辰流光与统一圆角图标", g2: "全部应用 · 120Hz 瀑布流抽屉", g3: "掌机快捷侧边栏 · 绝不遮挡游戏", g4: "首次引导 · 默认桌面防误跳保护"
       },
       "zh-TW": {
         title: "GameDeck 遊戲桌面 — 極速、純淨、離線單機遊戲桌面",
@@ -549,7 +587,9 @@
         abi_x86: "32-bit x86 legacy tablets and lightweight environments",
         abi_fb: "Rare architectures or heavily stripped custom ROMs", abi_fb_eng: "Automatic pure-Java fallback, zero crashes",
         cta_t: "Ready to Upgrade Your Gaming Device?",
-        cta_d: "Free forever under the MIT License. No root required—install and play."
+        cta_d: "Free forever under the MIT License. No root required—install and play.",
+        gal_title: "Real Device Screenshots", gal_sub: "Captured directly on a 1920×1200 Android tablet with adaptive scaling and uniform rounded icons.",
+        g1: "Home Desktop · Starlight Waves & Uniform Icons", g2: "App Drawer · Silky 120Hz Waterfall Grid", g3: "Quick Sidebar · Brightness, Volume & RAM", g4: "First-Launch Setup · Safe Default Home Guide"
       },
       "ja": {
         title: "GameDeck — 超軽量・完全オフライン Android ゲームホーム",
@@ -817,7 +857,8 @@
       document.getElementById("lang-select").value = lang;
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const k = el.getAttribute("data-i18n");
-        if (pack[k]) el.textContent = pack[k];
+        const val = pack[k] || DICT["en"][k];
+        if (val) el.textContent = val;
       });
     }
 
