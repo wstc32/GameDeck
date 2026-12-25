@@ -174,6 +174,14 @@ impl LauncherEngine {
             }
         }
         self.apps.sort_by(|a, b| a.label.to_lowercase().cmp(&b.label.to_lowercase()));
+        // 自动清理已被卸载的首页置顶残余，防止幽灵空图标
+        if !self.apps.is_empty() && !self.config.pinned_packages.is_empty() {
+            let before = self.config.pinned_packages.len();
+            self.config.pinned_packages.retain(|p| self.apps.iter().any(|a| &a.package_name == p));
+            if self.config.pinned_packages.len() != before {
+                self.save_config();
+            }
+        }
         self.clamp_focus();
     }
 

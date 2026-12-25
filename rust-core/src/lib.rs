@@ -187,8 +187,13 @@ pub unsafe extern "C" fn Java_com_pure_launcher_RustCore_nativeSetBoolOption(_en
                 0 => g.config.swap_ab = b,
                 1 => g.config.show_hw_stats = b,
                 2 => {
-                    g.config.kiosk_lock = b;
-                    if b { g.active_tab = NavTab::Home; g.focus_index = 0; }
+                    // 防空屏死锁：首页尚未添加任何应用时禁止开启纯游戏机锁
+                    if b && g.config.pinned_packages.is_empty() {
+                        g.config.kiosk_lock = false;
+                    } else {
+                        g.config.kiosk_lock = b;
+                        if b { g.active_tab = NavTab::Home; g.focus_index = 0; }
+                    }
                 }
                 3 => g.config.oled_burnin = b,
                 4 => g.config.deadzone_pct = (val as usize).clamp(15, 75),

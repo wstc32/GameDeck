@@ -84,10 +84,13 @@ public class MainActivity extends Activity implements LauncherView.Listener {
     private volatile boolean lowEndMode = true;
     private long lastStickMoveMs = 0L;
     private boolean isForeground = false;
-    // R1 / R2 按住状态追踪 (用于组合键 R1/R2 + 十字键下 呼出快捷侧边栏)
+    // L1 / R1 / R2 按住状态追踪 (R1/R2+↓ 呼出侧边栏，L1+R1 解除纯游戏机锁)
+    private boolean l1Held = false;
     private boolean r1Held = false;
     private boolean r2Held = false;
     private boolean r2AxisHeld = false;
+    private volatile boolean safeBootMode = false;
+    private long lastTouchInputMs = 0L;
 
     private int windowBrightnessPct = 70;
 
@@ -114,6 +117,7 @@ public class MainActivity extends Activity implements LauncherView.Listener {
         super.onCreate(savedInstanceState);
         // Stage 0 (主线程零阻塞、零 I/O、零 JNI、零 IPC): 直接秒出首帧！
         hideSystemUi();
+        checkCrashSafeMode();
 
         lowEndMode = true;
         rebuildIconCache();
@@ -161,6 +165,37 @@ public class MainActivity extends Activity implements LauncherView.Listener {
         });
 
         mainHandler.postDelayed(this::evaluateAndUpgradeHardwareTier, 500L);
+        // 稳定运行 6 秒后清零连崩熔断计数
+        mainHandler.postDelayed(() -> {
+            if (!isFinishing()) {
+                getSharedPreferences("gd_guard", MODE_PRIVATE).edit().putInt("crash_streak", 0).apply();
+            }
+        }, 6000L);
+    }
+
+    /** 连崩熔断安全模式：5 秒内连续异常重启 >= 2 次，自动切入纯色极简安全模式防止变砖死循环 */
+    private void checkCrashSafeMode() {
+        try {
+            android.content.SharedPreferences sp = getSharedPreferences("gd_guard", MODE_PRIVATE);
+            long now = System.currentTimeMillis();
+            long last = sp.getLong("last_boot_ms", 0L);
+            int streak = sp.getInt("crash_streak", 0);
+            if (last > 0L && (now - last) < 5000L) {
+                streak++;
+            } else {
+                streak = 0;
+            }
+            sp.edit().putLong("last_boot_ms", now).putInt("crash_streak", streak).apply();
+            if (streak >= 2) {
+                safeBootMode = true;
+                bgPool.execute(() -> {
+                    RustCore.setWallpaperMode(0);
+                    RustCore.setOption(5, 0);
+                    RustCore.setOption(2, 0);
+                });
+                mainHandler.post(() -> Toast.makeText(this, "检测到异常重启，已自动进入纯色安全模式", Toast.LENGTH_LONG).show());
+            }
+        } catch (Exception ignored) {}
     }
 
     private void updateBatteryAsync() {
@@ -249,7 +284,7 @@ public class MainActivity extends Activity implements LauncherView.Listener {
     }
 
     private void evaluateAndUpgradeHardwareTier() {
-        if (isFinishing() || isDestroyed()) return;
+        if (isFinishing() || isDestroyed() || safeBootMode) return;
         boolean canUpgrade = false;
         try {
             int cores = Runtime.getRuntime().availableProcessors();
@@ -345,10 +380,41 @@ public class MainActivity extends Activity implements LauncherView.Listener {
     @Override
     public void onLowMemory() {
         super.onLowMemory();
-        // 系统告急时自动回落低配档保命
+        // 系统告急时自动回落低配档并停止视频壁纸保命
         lowEndMode = true;
+        releaseVideoWallpaper();
         if (launcherView != null) launcherView.setLowEndMode(true);
         purgeMemoryForGame();
+    }
+
+    @Override
+    public void onBackPressed() {
+        // 设为默认桌面后，首页按返回键绝不 finish() 退出导致黑屏重建
+        if (launcherView != null && (launcherView.isWelcomeOpen() || launcherView.isLangPickerOpen())) {
+            launcherView.handleWelcomeOrLangKey(KeyEvent.KEYCODE_BACK);
+            return;
+        }
+        if (launcherView != null && launcherView.isPickerOpen()) {
+            launcherView.closeShortcutPicker();
+            return;
+        }
+        if (launcherView != null && launcherView.isSidebarOpen()) {
+            launcherView.closeSidebar();
+            return;
+        }
+        if (launcherView != null && launcherView.isMenuOpen()) {
+            launcherView.closeMenu();
+            return;
+        }
+        if (rustReady) {
+            executeAction(RustCore.dispatchKey(KeyEvent.KEYCODE_BACK));
+        }
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        lastTouchInputMs = System.currentTimeMillis();
+        return super.dispatchTouchEvent(ev);
     }
 
     private void purgeMemoryForGame() {
@@ -749,6 +815,7 @@ public class MainActivity extends Activity implements LauncherView.Listener {
 
     @Override
     public boolean onKeyUp(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_BUTTON_L1) l1Held = false;
         if (keyCode == KeyEvent.KEYCODE_BUTTON_R1) r1Held = false;
         if (keyCode == KeyEvent.KEYCODE_BUTTON_R2) r2Held = false;
         return super.onKeyUp(keyCode, event);
@@ -757,8 +824,18 @@ public class MainActivity extends Activity implements LauncherView.Listener {
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (launcherView != null) launcherView.noteUserInteraction();
+        if (keyCode == KeyEvent.KEYCODE_BUTTON_L1) l1Held = true;
         if (keyCode == KeyEvent.KEYCODE_BUTTON_R1) r1Held = true;
         if (keyCode == KeyEvent.KEYCODE_BUTTON_R2) r2Held = true;
+        // 兼容外接键盘与红外遥控器按键归一化
+        if (keyCode == KeyEvent.KEYCODE_ESCAPE) keyCode = KeyEvent.KEYCODE_BACK;
+        else if (keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) keyCode = KeyEvent.KEYCODE_DPAD_CENTER;
+
+        // 纯游戏机锁防死锁：手柄同时按 L1 + R1 秒解锁 (无触屏电视/底座也能解！)
+        if (launcherView != null && launcherView.isKioskLocked() && l1Held && r1Held) {
+            onOptionChange(2, 0);
+            return true;
+        }
 
         if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
             bgPool.execute(this::updateBatteryAsync);
@@ -823,6 +900,8 @@ public class MainActivity extends Activity implements LauncherView.Listener {
             }
 
             long now = System.currentTimeMillis();
+            // 触屏操作后 500ms 屏蔽漂移摇杆轴输入，确保手指随时能点开设置调死区
+            if (now - lastTouchInputMs < 500L) return true;
             if (now - lastStickMoveMs < 140) return true;
             float dz = launcherView != null ? (launcherView.getDeadzonePct() / 100f) : 0.55f;
             float dx = Math.abs(hx) > 0.5f ? hx : x;
@@ -843,7 +922,9 @@ public class MainActivity extends Activity implements LauncherView.Listener {
 
             if (key != 0) {
                 lastStickMoveMs = now;
-                if (launcherView != null && launcherView.isPickerOpen()) {
+                if (launcherView != null && (launcherView.isWelcomeOpen() || launcherView.isLangPickerOpen())) {
+                    launcherView.handleWelcomeOrLangKey(key);
+                } else if (launcherView != null && launcherView.isPickerOpen()) {
                     launcherView.handlePickerKey(key);
                 } else if (launcherView != null && launcherView.isSidebarOpen()) {
                     launcherView.handleSidebarKey(key);
@@ -873,7 +954,15 @@ public class MainActivity extends Activity implements LauncherView.Listener {
         RustCore.setOption(key, val);
         refreshUi();
         if (key == 5) applyOrientationLock();
-        if (key == 2) Toast.makeText(this, val == 1 ? "已开启纯游戏机锁 (点击左下角解锁)" : "已解除游戏机锁", Toast.LENGTH_SHORT).show();
+        if (key == 2) {
+            int[] hdr = RustCore.getHeader();
+            boolean locked = hdr.length >= 16 && hdr[15] != 0;
+            if (val == 1 && !locked) {
+                Toast.makeText(this, "请先在首页点击 + 添加至少 1 个游戏，再开启游戏机锁", Toast.LENGTH_LONG).show();
+            } else {
+                Toast.makeText(this, locked ? "已开启纯游戏机锁 (点左下角或按 L1+R1 解锁)" : "已解除游戏机锁", Toast.LENGTH_SHORT).show();
+            }
+        }
     }
 
     @Override
@@ -1128,7 +1217,11 @@ public class MainActivity extends Activity implements LauncherView.Listener {
     private void loadImageWallpaperAsync() {
         executor.execute(() -> {
             File f = new File(getFilesDir(), "wp_image.jpg");
-            if (!f.isFile()) return;
+            if (!f.isFile()) {
+                // 图片文件被清掉时自动回落主题底色，绝不黑屏
+                mainHandler.post(() -> { if (launcherView != null) launcherView.setWallpaperBitmap(null); });
+                return;
+            }
             BitmapFactory.Options opts = new BitmapFactory.Options();
             opts.inJustDecodeBounds = true;
             BitmapFactory.decodeFile(f.getAbsolutePath(), opts);
@@ -1156,7 +1249,14 @@ public class MainActivity extends Activity implements LauncherView.Listener {
 
     private void startVideoWallpaper() {
         File vid = new File(getFilesDir(), "wp_video.mp4");
-        if (!vid.isFile() || !isForeground) return;
+        if (!vid.isFile() || !isForeground || safeBootMode) {
+            // 视频文件丢失或安全模式下自动回落动态/纯色，防止黑屏卡死
+            if (!vid.isFile() && rustReady) {
+                RustCore.setWallpaperMode(lowEndMode ? 0 : 2);
+                refreshUi();
+            }
+            return;
+        }
         if (videoView != null) return;
 
         videoView = new TextureView(this);
@@ -1204,10 +1304,7 @@ public class MainActivity extends Activity implements LauncherView.Listener {
     @Override
     public void onSettingAction(String settingId) {
         if ("set:default_home".equals(settingId)) {
-            try {
-                if (Build.VERSION.SDK_INT >= 21) startActivity(new Intent(Settings.ACTION_HOME_SETTINGS));
-                else startActivity(new Intent(Settings.ACTION_SETTINGS));
-            } catch (Exception ex) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
+            openDefaultHomePicker();
             return;
         }
         if ("set:all_settings".equals(settingId)) {
@@ -1229,6 +1326,41 @@ public class MainActivity extends Activity implements LauncherView.Listener {
                     return;
                 }
             }
+        }
+    }
+
+    /** 4 级兼容默认桌面选择：Android 10+ 原生底部弹窗 -> ACTION_HOME_SETTINGS -> 主屏选择器 -> 系统设置 */
+    private void openDefaultHomePicker() {
+        // 1. Android 10+ (API 29+) 优先使用 RoleManager 弹窗直选，一步到位
+        if (Build.VERSION.SDK_INT >= 29) {
+            try {
+                android.app.role.RoleManager rm = (android.app.role.RoleManager) getSystemService(Context.ROLE_SERVICE);
+                if (rm != null && rm.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME)
+                        && !rm.isRoleHeld(android.app.role.RoleManager.ROLE_HOME)) {
+                    startActivityForResult(rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME), 1009);
+                    return;
+                }
+            } catch (Throwable ignored) {}
+        }
+        // 2. Android 5.0+ 标准默认主屏幕设置页
+        if (Build.VERSION.SDK_INT >= 21) {
+            try {
+                startActivity(new Intent(Settings.ACTION_HOME_SETTINGS));
+                return;
+            } catch (Throwable ignored) {}
+        }
+        // 3. Android 4.x / 魔改 ROM 降级拉起主屏幕选择器
+        try {
+            Intent home = new Intent(Intent.ACTION_MAIN);
+            home.addCategory(Intent.CATEGORY_HOME);
+            startActivity(Intent.createChooser(home, "选择默认桌面"));
+            return;
+        } catch (Throwable ignored) {}
+        // 4. 终极兜底进入系统设置
+        try {
+            startActivity(new Intent(Settings.ACTION_SETTINGS));
+        } catch (Throwable ignored) {
+            Toast.makeText(this, "请在系统设置 -> 默认应用中选择 GameDeck", Toast.LENGTH_LONG).show();
         }
     }
 

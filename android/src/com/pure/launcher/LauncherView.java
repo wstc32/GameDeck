@@ -1500,7 +1500,18 @@ public class LauncherView extends View {
             if (!isPreview) cardRects.add(r);
             curX += sz + gap;
             if (r.right < -dp(20) || r.left > w + dp(20)) continue;
-            drawPs5SolidSquareIcon(canvas, r, items.get(i), focused);
+            UiItem it = items.get(i);
+            drawPs5SolidSquareIcon(canvas, r, it, focused);
+            // 空首页轻引导：尚未固定任何游戏时，给「+」按钮加一圈柔和脉冲提示，加完第 1 个游戏自动永久消失
+            if (!isPreview && "home_add".equals(it.type) && items.size() <= 2 && !kioskLock) {
+                float pulse = 0.5f + 0.5f * (float) Math.sin(getAnimTimeSec() * 3.2f);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(dp(2.0f));
+                paint.setColor((((int) (0x45 + 0x95 * pulse)) << 24) | glowBright);
+                float pad = dp(3.5f + 2.5f * pulse);
+                canvas.drawRoundRect(new RectF(r.left - pad, r.top - pad, r.right + pad, r.bottom + pad), dp(18), dp(18), paint);
+                paint.setStyle(Paint.Style.FILL);
+            }
         }
 
         if (!items.isEmpty() && focusIndex >= 0 && focusIndex < items.size() && focusIndex < cardRects.size()) {
@@ -1918,11 +1929,12 @@ public class LauncherView extends View {
             drawDivider(canvas, rx, rr, ry);
 
             ry += dp(4);
-            // 行3: 界面语言 (16 国语言 + 缺字库自动 16x16 像素软解)
+            // 行3: 界面语言 (左侧固定全球通用地球仪图标 + 右侧永久带 A/文 标识，切错外语 1 秒找回中文)
             String engineTag = I18n.isUsingPixelFont() ? "Pixel 16px" : "Vector";
-            drawActionRow(canvas, rx, rr, ry, I18n.t(I18n.K_SET_LANGUAGE),
+            drawGlobeIcon(canvas, rx + dp(8), ry + dp(25), dp(7.5f));
+            drawActionRow(canvas, rx + dp(22), rr, ry, I18n.t(I18n.K_SET_LANGUAGE),
                     I18n.langName(I18n.getLanguage()) + " · " + engineTag,
-                    I18n.langName(I18n.getLanguage()), "local:pick_lang", isPreview);
+                    "A/文", "local:pick_lang", isPreview);
             ry += dp(50);
             drawDivider(canvas, rx, rr, ry);
 
