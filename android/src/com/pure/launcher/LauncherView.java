@@ -111,6 +111,8 @@ public class LauncherView extends View {
     private final RectF welcomeAbToggleRect = new RectF();
     private final RectF langPickerPanelRect = new RectF();
     private final List<RectF> langPickerGridRects = new ArrayList<>();
+    private final RectF langClipRect = new RectF();
+    private float langScrollY = 0f, maxLangScrollY = 0f;
     private boolean sidebarOpen = false;
     private float sidebarAnim = 0f;      // 0=关闭, 1=展开
     private int sidebarFocus = 0;        // 0=亮度, 1=音量, 2=横屏方向, 3=壁纸模式, 4=清后台, 5=手柄调试, 6=系统设置
@@ -220,7 +222,9 @@ public class LauncherView extends View {
             }
 
             if (scroller.computeScrollOffset()) {
-                if (pickerOpen) {
+                if (langPickerOpen || (welcomeOpen && welcomeStep == 1)) {
+                    langScrollY = Math.max(0f, Math.min(maxLangScrollY, scroller.getCurrY()));
+                } else if (pickerOpen) {
                     pickerScrollY = Math.max(0f, Math.min(maxPickerScrollY, scroller.getCurrY()));
                 } else if (activeTab == 0) {
                     homeScrollX = Math.max(0f, Math.min(maxHomeScrollX, scroller.getCurrX()));
@@ -2941,12 +2945,14 @@ public class LauncherView extends View {
                 isPinching = false;
                 pinchTriggered = false;
                 longPressFired = false;
-                postDelayed(longPressRunnable, 550);
+                if (!welcomeOpen && !langPickerOpen && !pickerOpen && !sidebarOpen) {
+                    postDelayed(longPressRunnable, 550);
+                }
                 return true;
 
             case MotionEvent.ACTION_POINTER_DOWN:
-                // 双指或三指触摸：进入捏合呼出/张开收起菜单手势
-                if (e.getPointerCount() >= 2) {
+                // 双指或三指触摸：仅在主界面生效，欢迎页/弹窗激活时绝不穿透
+                if (e.getPointerCount() >= 2 && !welcomeOpen && !langPickerOpen && !pickerOpen && !sidebarOpen) {
                     removeCallbacks(longPressRunnable);
                     isPinching = true;
                     isDragging = true;
@@ -2978,13 +2984,24 @@ public class LauncherView extends View {
                     isDragging = true;
                     removeCallbacks(longPressRunnable);
                 }
+                if (isDragging && (langPickerOpen || (welcomeOpen && welcomeStep == 1))) {
+                    langScrollY = Math.max(0f, Math.min(maxLangScrollY, langScrollY - dy));
+                    invalidate();
+                    lastTouchX = x; lastTouchY = y;
+                    return true;
+                }
+                if (isDragging && welcomeOpen) {
+                    // 欢迎页其余步骤完全吞掉拖拽，绝不穿透到底层首页
+                    lastTouchX = x; lastTouchY = y;
+                    return true;
+                }
                 if (isDragging && pickerOpen) {
                     pickerScrollY = Math.max(0f, Math.min(maxPickerScrollY, pickerScrollY - dy));
                     invalidate();
                     lastTouchX = x; lastTouchY = y;
                     return true;
                 }
-                if (isDragging && !menuOpen && !sidebarOpen) {
+                if (isDragging && !menuOpen && !sidebarOpen && !welcomeOpen && !langPickerOpen && !pickerOpen) {
                     if (activeTab == 0) {
                         if (Math.abs(x - touchDownX) >= Math.abs(y - touchDownY)) {
                             homeScrollX = Math.max(0f, Math.min(maxHomeScrollX, homeScrollX - dx));
@@ -3041,6 +3058,20 @@ public class LauncherView extends View {
                         return true;
                     }
                 }
+                if (isDragging && (langPickerOpen || (welcomeOpen && welcomeStep == 1))) {
+                    velocityTracker.computeCurrentVelocity(1000, maxFlingVel);
+                    int vy = (int) velocityTracker.getYVelocity();
+                    if (Math.abs(vy) > minFlingVel && maxLangScrollY > 0f) {
+                        scroller.fling(0, (int) langScrollY, 0, -vy, 0, 0, 0, (int) maxLangScrollY);
+                        kickAnimation();
+                    }
+                    recycleVelocity();
+                    return true;
+                }
+                if (isDragging && welcomeOpen) {
+                    recycleVelocity();
+                    return true;
+                }
                 if (isDragging && pickerOpen) {
                     velocityTracker.computeCurrentVelocity(1000, maxFlingVel);
                     int vy = (int) velocityTracker.getYVelocity();
@@ -3051,7 +3082,7 @@ public class LauncherView extends View {
                     recycleVelocity();
                     return true;
                 }
-                if (isDragging && !menuOpen && !sidebarOpen) {
+                if (isDragging && !menuOpen && !sidebarOpen && !welcomeOpen && !langPickerOpen && !pickerOpen) {
                     if (activeTab == 0 && (touchDownY - y) > dp(65) && Math.abs(touchDownY - y) > Math.abs(touchDownX - x)) {
                         recycleVelocity();
                         listener.onTabClick(1);
@@ -3127,11 +3158,13 @@ public class LauncherView extends View {
                     return;
                 }
             } else if (welcomeStep == 1) {
-                for (int i = 0; i < welcomeLangRects.size(); i++) {
-                    if (welcomeLangRects.get(i).contains(x, y)) {
-                        welcomeFocus = i;
-                        selectLanguage(i);
-                        return;
+                if (langClipRect.contains(x, y)) {
+                    for (int i = 0; i < welcomeLangRects.size(); i++) {
+                        if (welcomeLangRects.get(i).contains(x, y)) {
+                            welcomeFocus = i;
+                            selectLanguage(i);
+                            return;
+                        }
                     }
                 }
             } else if (welcomeStep == 2) {
@@ -3188,12 +3221,14 @@ public class LauncherView extends View {
                 invalidate();
                 return;
             }
-            for (int i = 0; i < langPickerGridRects.size(); i++) {
-                if (langPickerGridRects.get(i).contains(x, y)) {
-                    selectLanguage(i);
-                    langPickerOpen = false;
-                    invalidate();
-                    return;
+            if (langClipRect.contains(x, y)) {
+                for (int i = 0; i < langPickerGridRects.size(); i++) {
+                    if (langPickerGridRects.get(i).contains(x, y)) {
+                        selectLanguage(i);
+                        langPickerOpen = false;
+                        invalidate();
+                        return;
+                    }
                 }
             }
             return;
@@ -3388,33 +3423,57 @@ public class LauncherView extends View {
 
     private void drawLangGrid(Canvas canvas, float gx, float gy, float gw, float gh, int focusIdx, List<RectF> outRects) {
         outRects.clear();
-        int cols = 4, rows = 4;
-        float gapX = dp(8), gapY = dp(8);
-        float cw = (gw - gapX * (cols - 1)) / cols;
-        float ch = (gh - gapY * (rows - 1)) / rows;
+        langClipRect.set(gx, gy, gx + gw, gy + gh);
+        int cols = 2;
+        int rows = (I18n.LANG_COUNT + cols - 1) / cols;
+        float gapX = dp(10), gapY = dp(8);
+        float sbW = dp(6);
+        float cw = (gw - sbW - dp(6) - gapX * (cols - 1)) / cols;
+        float ch = dp(44);
+        float totalH = rows * ch + (rows - 1) * gapY;
+        maxLangScrollY = Math.max(0f, totalH - gh + dp(4));
+        if (langScrollY > maxLangScrollY) langScrollY = maxLangScrollY;
+        if (langScrollY < 0f) langScrollY = 0f;
+
+        canvas.save();
+        canvas.clipRect(langClipRect);
         int curLang = I18n.getLanguage();
         for (int i = 0; i < I18n.LANG_COUNT; i++) {
             int r = i / cols, c = i % cols;
-            float l = gx + c * (cw + gapX), t = gy + r * (ch + gapY);
+            float l = gx + c * (cw + gapX);
+            float t = gy + r * (ch + gapY) - langScrollY;
             RectF cell = new RectF(l, t, l + cw, t + ch);
             outRects.add(cell);
+            if (cell.bottom < gy || cell.top > gy + gh) continue;
             boolean sel = (i == curLang);
             boolean foc = (i == focusIdx);
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(sel ? ((0x38 << 24) | glowRgb) : (foc ? 0x28FFFFFF : 0x16FFFFFF));
-            canvas.drawRoundRect(cell, dp(10), dp(10), paint);
+            canvas.drawRoundRect(cell, dp(12), dp(12), paint);
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(sel ? dp(1.8f) : dp(0.9f));
             paint.setColor(sel ? ((0xFF << 24) | glowBright) : (foc ? 0xAAFFFFFF : 0x26FFFFFF));
-            canvas.drawRoundRect(cell, dp(10), dp(10), paint);
+            canvas.drawRoundRect(cell, dp(12), dp(12), paint);
             paint.setStyle(Paint.Style.FILL);
 
             String nm = I18n.langName(i);
             textPaint.setTypeface(sel ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
-            textPaint.setTextSize(dp(11.5f));
-            textPaint.setColor(sel ? 0xFFFFFFFF : 0xDDFFFFFF);
+            textPaint.setTextSize(dp(13f));
+            textPaint.setColor(sel ? 0xFFFFFFFF : 0xE0FFFFFF);
             float tw = I18n.measureText(nm, textPaint);
-            I18n.drawText(canvas, nm, cell.centerX() - tw * 0.5f, cell.centerY() + dp(4), textPaint);
+            I18n.drawText(canvas, nm, cell.centerX() - tw * 0.5f, cell.centerY() + dp(4.5f), textPaint);
+        }
+        canvas.restore();
+
+        // 右侧精致滚动指示条 (提示可丝滑上下滑动)
+        if (maxLangScrollY > 1f) {
+            float barX = gx + gw - sbW;
+            paint.setColor(0x20FFFFFF);
+            canvas.drawRoundRect(new RectF(barX, gy, barX + dp(3.5f), gy + gh), dp(2), dp(2), paint);
+            float thumbH = Math.max(dp(26), gh * (gh / Math.max(gh, totalH)));
+            float thumbY = gy + (gh - thumbH) * (langScrollY / maxLangScrollY);
+            paint.setColor(0xAAFFFFFF);
+            canvas.drawRoundRect(new RectF(barX, thumbY, barX + dp(3.5f), thumbY + thumbH), dp(2), dp(2), paint);
         }
     }
 
