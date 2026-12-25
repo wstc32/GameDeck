@@ -633,21 +633,24 @@ public class MainActivity extends Activity implements LauncherView.Listener {
 
     private static Bitmap drawableToBitmap(Drawable d, int size) {
         if (d == null) return null;
-        // 针对古老低清位图 (如 48px/72px 老游戏图标上大屏被硬拉糊成马赛克):
-        // 若原生分辨率明显低于目标渲染尺寸，自动限制最大放大倍率为 1.45x 并以取色高级底板居中衬托！
         int iw = d.getIntrinsicWidth();
         int ih = d.getIntrinsicHeight();
         boolean isRasterLowRes = (d instanceof android.graphics.drawable.BitmapDrawable)
                 && iw > 0 && ih > 0 && Math.max(iw, ih) < (int) (size * 0.65f);
 
-        Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
-        Canvas c = new Canvas(bmp);
-        if (isRasterLowRes) {
+        // 先绘制到临时画布以便精确检测是否为异形/透明镂空图标
+        Bitmap raw = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas rc = new Canvas(raw);
+        if (Build.VERSION.SDK_INT >= 26 && d instanceof android.graphics.drawable.AdaptiveIconDrawable) {
+            // Android 8+ 自适应图标：直接满格绘制背景 + 前景，零白边
+            d.setBounds(0, 0, size, size);
+            d.draw(rc);
+        } else if (isRasterLowRes) {
             Bitmap src = ((android.graphics.drawable.BitmapDrawable) d).getBitmap();
             int bgCol = extractSoftBackdropColor(src);
-            android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
-            p.setColor(bgCol);
-            c.drawRect(0, 0, size, size, p);
+            android.graphics.Paint bp = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            bp.setColor(bgCol);
+            rc.drawRect(0, 0, size, size, bp);
             int maxDraw = Math.min((int) (size * 0.78f), (int) (Math.max(iw, ih) * 1.45f));
             int drawW = Math.max(24, maxDraw);
             int drawH = Math.max(24, (int) (drawW * ((float) ih / Math.max(1, iw))));
@@ -655,16 +658,56 @@ public class MainActivity extends Activity implements LauncherView.Listener {
                 drawH = maxDraw;
                 drawW = Math.max(24, (int) (drawH * ((float) iw / Math.max(1, ih))));
             }
-            int l = (size - drawW) / 2;
-            int t = (size - drawH) / 2;
-            d.setBounds(l, t, l + drawW, t + drawH);
+            d.setBounds((size - drawW) / 2, (size - drawH) / 2, (size + drawW) / 2, (size + drawH) / 2);
             d.setFilterBitmap(true);
-            d.draw(c);
+            d.draw(rc);
         } else {
             d.setBounds(0, 0, size, size);
-            d.draw(c);
+            d.draw(rc);
         }
-        return bmp;
+
+        // 检测边缘透明像素比例：若是不规则异形/圆形/镂空图标，自动衬托柔和协调底色并居中缩放，彻底整齐划一
+        boolean irregular = hasTransparentPerimeter(raw);
+        Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas oc = new Canvas(out);
+        float radius = size * 0.22f;
+        android.graphics.Path clip = new android.graphics.Path();
+        clip.addRoundRect(new android.graphics.RectF(0, 0, size, size), radius, radius, android.graphics.Path.Direction.CW);
+        oc.clipPath(clip);
+
+        android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
+        if (irregular) {
+            int bg = extractSoftBackdropColor(raw);
+            p.setColor(bg);
+            oc.drawRect(0, 0, size, size, p);
+            float pad = size * 0.11f;
+            oc.drawBitmap(raw, null, new android.graphics.RectF(pad, pad, size - pad, size - pad), p);
+        } else {
+            oc.drawBitmap(raw, 0, 0, p);
+        }
+        raw.recycle();
+        return out;
+    }
+
+    /** 采样图标四周边缘，识别圆形/异形/透明镂空图标 */
+    private static boolean hasTransparentPerimeter(Bitmap bmp) {
+        int w = bmp.getWidth(), h = bmp.getHeight();
+        if (w < 8 || h < 8) return false;
+        int transparent = 0, total = 0;
+        int m = Math.max(1, w / 16);
+        int[] xs = {m, w / 4, w / 2, (w * 3) / 4, w - 1 - m};
+        int[] ys = {m, h / 4, h / 2, (h * 3) / 4, h - 1 - m};
+        for (int x : xs) {
+            total += 2;
+            if (((bmp.getPixel(x, m) >>> 24) & 0xFF) < 200) transparent++;
+            if (((bmp.getPixel(x, h - 1 - m) >>> 24) & 0xFF) < 200) transparent++;
+        }
+        for (int y : ys) {
+            total += 2;
+            if (((bmp.getPixel(m, y) >>> 24) & 0xFF) < 200) transparent++;
+            if (((bmp.getPixel(w - 1 - m, y) >>> 24) & 0xFF) < 200) transparent++;
+        }
+        return transparent * 4 >= total; // 边缘 >= 25% 透明即判定为不规则/异形图标
     }
 
     private static int extractSoftBackdropColor(Bitmap src) {
