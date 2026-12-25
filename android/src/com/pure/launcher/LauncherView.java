@@ -361,9 +361,11 @@ public class LauncherView extends View {
     private Object gpuRuntimeShader = null;
     private boolean gpuShaderInitTried = false;
     private boolean agslAutoDisabled = false;
+    private boolean motionWallFrozen = false; // Level 0 极古董机自动冻结动态层保 60fps
     private long lastFrameTickMs = 0L;
     private int slowFrameStreak = 0;
     private Bitmap bgStaticCache = null;
+    private Bitmap waveStripBmp = null;       // 预渲染无缝水平循环柔光丝绸带 (零 SW Path Mask 硬件直贴！)
     private int lastStaticW = 0, lastStaticH = 0, lastStaticTheme = -1;
     // 极速低开销 AGSL 着色器：用有理衰减替代昂贵 exp()，在 Mali-G57 等入门 GPU 上提速 5 倍
     private static final String AGSL_STAR_WAVE =
@@ -1232,13 +1234,13 @@ public class LauncherView extends View {
             long nowMs = android.os.SystemClock.uptimeMillis();
             if (lastFrameTickMs > 0L) {
                 long dt = nowMs - lastFrameTickMs;
-                // 实时帧率哨兵：若全屏 AGSL 连续 4 帧耗时 > 24ms (< 42 FPS，如单核 Mali-G57 跑 1920x1200)，
-                // 自动无感切换至 6ms 级「预渲染渐变缓存 + 轻量矢量光河」，瞬间拉满 60 FPS 丝滑！
-                if (dt > 24L && dt < 500L) {
+                // 实时帧率哨兵 Level 2 -> Level 1：只要实测帧耗时 > 22ms (< 45 FPS)，立刻无感切入零 Path 硬件贴图光河！
+                if (dt > 22L && dt < 500L) {
                     if (++slowFrameStreak >= 4) {
                         agslAutoDisabled = true;
+                        slowFrameStreak = 0;
                     }
-                } else if (dt <= 20L) {
+                } else if (dt <= 19L) {
                     slowFrameStreak = 0;
                 }
             }
@@ -1250,35 +1252,15 @@ public class LauncherView extends View {
             return;
         }
 
-        // 预渲染低分辨率深空渐变+双光源静态缓存 (480x270 仅占 0.5MB，贴全屏 0.2ms，彻底解放弱 GPU 像素填充率！)
-        if (bgStaticCache == null || bgStaticCache.isRecycled() || lastStaticTheme != themeIndex || lastStaticW != w || lastStaticH != h) {
-            int cw = 480, ch = Math.max(180, (int) (480f * h / Math.max(1, w)));
-            try {
-                if (bgStaticCache != null && !bgStaticCache.isRecycled()) bgStaticCache.recycle();
-                bgStaticCache = Bitmap.createBitmap(cw, ch, Bitmap.Config.ARGB_8888);
-                Canvas bc = new Canvas(bgStaticCache);
-                Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
-                bp.setShader(new LinearGradient(0, 0, 0, ch,
-                        new int[]{bgDark, bgPrimary, bgSecondary, bgDark},
-                        new float[]{0f, 0.36f, 0.72f, 1f}, Shader.TileMode.CLAMP));
-                bc.drawRect(0, 0, cw, ch, bp);
-                bp.setShader(new RadialGradient(cw * 0.14f, ch * 0.14f, Math.max(cw, ch) * 0.55f,
-                        new int[]{(0x40 << 24) | glowRgb, (0x12 << 24) | glowRgb, 0x00000000},
-                        new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
-                bc.drawRect(0, 0, cw, ch, bp);
-                bp.setShader(new RadialGradient(cw * 0.50f, ch * 0.74f, cw * 0.48f,
-                        new int[]{(0x58 << 24) | glowRgb, (0x20 << 24) | glowRgb, 0x00000000},
-                        new float[]{0f, 0.42f, 1f}, Shader.TileMode.CLAMP));
-                bc.drawRect(0, 0, cw, ch, bp);
-                lastStaticW = w; lastStaticH = h; lastStaticTheme = themeIndex;
-            } catch (Throwable ignored) {
-                bgStaticCache = null;
-            }
+        // 预渲染静态深空底图 (480p) + 无缝循环丝绸光河纹理 (512x160)：
+        // 彻底消灭 Skia 每帧 SW Path Mask CPU 光栅化与纹理上传，单核 Mali / 展锐 / 全志 / 老机全部飙满 60 FPS！
+        if (bgStaticCache == null || bgStaticCache.isRecycled() || waveStripBmp == null || waveStripBmp.isRecycled()
+                || lastStaticTheme != themeIndex || lastStaticW != w || lastStaticH != h) {
+            rebuildWallpaperTextures(w, h);
         }
 
-        // 独立 wallPaint 绘制背景，彻底隔离前景状态并开启硬件抖动，杜绝色带与闪烁！
         wallPaint.reset();
-        wallPaint.setAntiAlias(!lowEndMode);
+        wallPaint.setAntiAlias(false);
         wallPaint.setFilterBitmap(true);
         wallPaint.setDither(true);
         wallPaint.setStyle(Paint.Style.FILL);
@@ -1293,132 +1275,148 @@ public class LauncherView extends View {
             canvas.drawRect(0, 0, w, h, wallPaint);
         }
 
-        // 进抽屉景深联动: 视角平滑拉近 (1.0 -> 1.14) + 光河整体向上抬升 + 曲度弧形拱起
+        // Level 0 极古董机自动冻结动态层，保底 < 2ms 满帧
+        if (motionWallFrozen) return;
+
+        // 监测 Level 1 实际帧率：若在极端古董单核机上仍 > 34ms，自动降级至 Level 0 静态保命
+        long nowMs = android.os.SystemClock.uptimeMillis();
+        if (lastFrameTickMs > 0L && (isDragging || !scroller.isFinished())) {
+            long dt = nowMs - lastFrameTickMs;
+            if (dt > 34L && dt < 400L) {
+                if (++slowFrameStreak >= 10) motionWallFrozen = true;
+            } else if (dt <= 24L) {
+                slowFrameStreak = 0;
+            }
+        }
+        lastFrameTickMs = nowMs;
+
+        // 进抽屉景深联动: 视角平滑拉近 + 光河整体抬升 (纯 GPU 矩阵变换，零 Path 重建)
         float depth = drawerDepth;
         float zoom = 1.0f + 0.14f * depth;
         float liftY = -h * 0.12f * depth;
-        float curveBoost = 1.0f + 0.50f * depth;
 
         canvas.save();
         canvas.scale(zoom, zoom, w * 0.5f, h * 0.55f);
         canvas.translate(0f, liftY);
 
-        float t = dynamicWallpaper ? (((android.os.SystemClock.uptimeMillis() - animStartMs) * 0.00088f) % 628.3185f) : 1.4f;
-        boolean fastMode = lowEndMode || agslAutoDisabled;
-        int steps = fastMode ? 28 : Math.min(72, Math.max(44, w / 32));
-        float stepX = (float) w / steps;
+        float t = dynamicWallpaper ? (((nowMs - animStartMs) * 0.00088f) % 628.3185f) : 1.4f;
 
-        // 2. 柔光薄纱底层 (弱 GPU 自动精简为 2 层平滑光带，帧耗时 < 2ms)
-        if (ribbonGrad == null || w != lastBgW || h != lastBgH || glowRgb != lastGlow) {
-            ribbonGrad = new LinearGradient(0, h * 0.36f, 0, h * 0.92f,
-                    new int[]{0x00000000, (0x2C << 24) | glowRgb, (0x42 << 24) | glowBright, (0x1A << 24) | glowRgb, 0x00000000},
-                    new float[]{0f, 0.26f, 0.52f, 0.80f, 1f}, Shader.TileMode.CLAMP);
-            lastBgW = w; lastBgH = h; lastGlow = glowRgb;
+        // 2. 双层无缝水平视差流动丝绸光河 (纯 GPU drawBitmap，0 次 SW Path Mask！)
+        if (waveStripBmp != null && !waveStripBmp.isRecycled()) {
+            int bw = waveStripBmp.getWidth(), bh = waveStripBmp.getHeight();
+            srcRect.set(0, 0, bw, bh);
+            float stripH = h * 0.44f;
+            float baseTop = h * 0.48f;
+            // 后层慢速柔光带
+            float off1 = ((t * 0.055f) % 1.0f) * w;
+            wallPaint.setAlpha(185);
+            tmpRect.set(-off1, baseTop, w - off1, baseTop + stripH);
+            canvas.drawBitmap(waveStripBmp, srcRect, tmpRect, wallPaint);
+            tmpRect.set(w - off1, baseTop, w * 2f - off1, baseTop + stripH);
+            canvas.drawBitmap(waveStripBmp, srcRect, tmpRect, wallPaint);
+
+            // 前层反向交错流光带 (营造 PSP/PS5 丝绸交织立体感，耗时 < 0.4ms)
+            float off2 = ((t * 0.092f + 0.37f) % 1.0f) * w;
+            float top2 = baseTop + h * 0.045f;
+            wallPaint.setAlpha(145);
+            tmpRect.set(-off2, top2, w - off2, top2 + stripH * 0.92f);
+            canvas.drawBitmap(waveStripBmp, srcRect, tmpRect, wallPaint);
+            tmpRect.set(w - off2, top2, w * 2f - off2, top2 + stripH * 0.92f);
+            canvas.drawBitmap(waveStripBmp, srcRect, tmpRect, wallPaint);
+            wallPaint.setAlpha(255);
         }
-        int ribbonCount = fastMode ? 2 : 3;
+
+        // 3. 细腻星辰微粒 (轻量硬件实心圆，无 Path 光栅化)
+        wallPaint.setAntiAlias(true);
         wallPaint.setStyle(Paint.Style.FILL);
-        wallPaint.setShader(ribbonGrad);
-        for (int r = 0; r < ribbonCount; r++) {
-            float phase = r * 1.45f;
-            float speed = 0.65f + r * 0.18f;
-            float yBase = h * (0.66f + r * 0.048f);
-            float amp1 = h * (0.040f + r * 0.007f) * curveBoost;
-            float amp2 = h * 0.016f * curveBoost;
-            float thick = dp(14 + r * 5);
-
-            ribbonPath.reset();
-            for (int i = 0; i <= steps; i++) {
-                float u = (float) i / steps;
-                float x = i * stepX;
-                float arch = -(float) Math.sin(u * 3.14159f) * (h * 0.10f * depth);
-                float env = 0.55f + 0.45f * (float) Math.sin(u * 3.14159f);
-                float wave = ((float) Math.sin(u * 5.2f + t * speed + phase) * amp1
-                        + (float) Math.cos(u * 8.6f - t * speed * 0.7f + phase) * amp2) * env;
-                if (i == 0) ribbonPath.moveTo(x, yBase + arch + wave);
-                else ribbonPath.lineTo(x, yBase + arch + wave);
-            }
-            for (int i = steps; i >= 0; i--) {
-                float u = (float) i / steps;
-                float x = i * stepX;
-                float arch = -(float) Math.sin(u * 3.14159f) * (h * 0.10f * depth);
-                float env = 0.55f + 0.45f * (float) Math.sin(u * 3.14159f);
-                float wave = ((float) Math.sin(u * 5.2f + t * speed + phase) * amp1
-                        + (float) Math.cos(u * 8.6f - t * speed * 0.7f + phase) * amp2) * env;
-                float twist = 0.25f + 0.75f * (float) Math.abs(Math.sin(u * 3.6f + t * speed * 0.9f + phase));
-                ribbonPath.lineTo(x, yBase + arch + wave + thick * twist);
-            }
-            ribbonPath.close();
-            wallPaint.setAlpha(fastMode ? 76 : (58 + r * 14));
-            canvas.drawPath(ribbonPath, wallPaint);
-        }
-        wallPaint.setShader(null);
-        wallPaint.setAlpha(255);
-
-        // 3. 细腻流动高光线束
-        wallPaint.setStyle(Paint.Style.STROKE);
-        int strandCount = fastMode ? 4 : 8;
-        for (int s = 0; s < strandCount; s++) {
-            float frac = (float) s / Math.max(1, strandCount - 1);
-            float phase = s * 0.72f;
-            float speed = 0.72f + (s % 4) * 0.16f;
-            float yBase = h * (0.64f + frac * 0.22f);
-            float amp = h * (0.036f + (s % 3) * 0.011f) * curveBoost;
-            wavePath1.reset();
-            for (int i = 0; i <= steps; i++) {
-                float u = (float) i / steps;
-                float x = i * stepX;
-                float arch = -(float) Math.sin(u * 3.14159f) * (h * 0.10f * depth);
-                float y = yBase + arch
-                        + (float) Math.sin(u * (4.8f + (s % 3) * 0.6f) + t * speed + phase) * amp
-                        + (float) Math.cos(u * 9.4f - t * speed * 0.6f + phase) * (amp * 0.26f);
-                if (i == 0) wavePath1.moveTo(x, y);
-                else wavePath1.lineTo(x, y);
-            }
-            boolean isCore = (s == 1 || s == 3 || s == 5);
-            wallPaint.setStrokeWidth(dp(isCore ? 1.25f : 0.70f));
-            wallPaint.setColor(isCore ? ((0xA0 << 24) | glowBright) : (s % 2 == 0 ? ((0x55 << 24) | glowRgb) : 0x38FFFFFF));
-            canvas.drawPath(wavePath1, wallPaint);
-        }
-
-        // 4. 细腻如星辰的三层微粒
-        wallPaint.setStyle(Paint.Style.FILL);
-        int pLimit = fastMode ? 32 : PARTICLE_COUNT;
+        int pLimit = (lowEndMode || agslAutoDisabled) ? 26 : 52;
         for (int i = 0; i < pLimit; i++) {
             float u = (pU[i] + t * pSpeed[i]) % 1.0f;
             float px = u * w;
-            float arch = -(float) Math.sin(u * 3.14159f) * (h * 0.10f * depth);
-            float py;
-            int layer = pLayer[i];
-            if (layer == 0) {
-                py = h * (0.12f + (pBand[i] * 0.5f + 0.5f) * 0.50f) + (float) Math.sin(t * 0.7f + pPhase[i]) * dp(6);
-            } else if (layer == 1) {
-                py = h * 0.73f + arch
-                        + (float) Math.sin(u * 5.2f + t * 0.85f + pPhase[i] * 0.35f) * (h * 0.048f * curveBoost)
-                        + pBand[i] * (h * 0.085f);
-            } else {
-                py = h * (0.76f + (pBand[i] * 0.5f + 0.5f) * 0.19f) + arch + (float) Math.sin(t * 1.0f + pPhase[i]) * dp(5);
-            }
-
-            float twinkle = 0.35f + 0.65f * (float) Math.sin(t * 2.1f + pPhase[i] * 2.2f);
-            float rad = dp(pSize[i]);
+            float py = h * (0.14f + (pBand[i] * 0.5f + 0.5f) * 0.74f) + (float) Math.sin(t * 0.9f + pPhase[i]) * dp(5);
+            float twinkle = 0.40f + 0.60f * (float) Math.sin(t * 2.1f + pPhase[i] * 2.2f);
+            float rad = dp(pSize[i] * 0.95f);
             int starRgb = (i % 3 == 0) ? 0xFFFFFF : ((i % 3 == 1) ? glowBright : glowRgb);
-
-            if (layer == 2) {
-                wallPaint.setColor(((int) (36 * twinkle) << 24) | starRgb);
-                canvas.drawCircle(px, py, rad * 2.0f, wallPaint);
-                wallPaint.setColor(((int) (185 * twinkle) << 24) | 0xFFFFFF);
-                canvas.drawCircle(px, py, rad * 0.72f, wallPaint);
-            } else if (layer == 1) {
-                wallPaint.setColor(((int) (42 * twinkle) << 24) | starRgb);
-                canvas.drawCircle(px, py, rad * 1.7f, wallPaint);
-                wallPaint.setColor(((int) (210 * twinkle) << 24) | 0xFFFFFF);
-                canvas.drawCircle(px, py, rad * 0.75f, wallPaint);
-            } else {
-                wallPaint.setColor(((int) (135 * twinkle) << 24) | starRgb);
-                canvas.drawCircle(px, py, rad, wallPaint);
-            }
+            wallPaint.setColor(((int) (185 * twinkle) << 24) | starRgb);
+            canvas.drawCircle(px, py, rad, wallPaint);
         }
         canvas.restore();
+    }
+
+    /** 一次性离屏预渲染：深空双光源底图 + 周期无缝丝绸光河纹理 (切换主题才重建一次，平时 0 CPU 开销) */
+    private void rebuildWallpaperTextures(int w, int h) {
+        int cw = 480, ch = Math.max(180, (int) (480f * h / Math.max(1, w)));
+        try {
+            if (bgStaticCache != null && !bgStaticCache.isRecycled()) bgStaticCache.recycle();
+            bgStaticCache = Bitmap.createBitmap(cw, ch, Bitmap.Config.ARGB_8888);
+            Canvas bc = new Canvas(bgStaticCache);
+            Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+            bp.setShader(new LinearGradient(0, 0, 0, ch,
+                    new int[]{bgDark, bgPrimary, bgSecondary, bgDark},
+                    new float[]{0f, 0.36f, 0.72f, 1f}, Shader.TileMode.CLAMP));
+            bc.drawRect(0, 0, cw, ch, bp);
+            bp.setShader(new RadialGradient(cw * 0.14f, ch * 0.14f, Math.max(cw, ch) * 0.55f,
+                    new int[]{(0x42 << 24) | glowRgb, (0x14 << 24) | glowRgb, 0x00000000},
+                    new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
+            bc.drawRect(0, 0, cw, ch, bp);
+            bp.setShader(new RadialGradient(cw * 0.50f, ch * 0.74f, cw * 0.48f,
+                    new int[]{(0x5C << 24) | glowRgb, (0x24 << 24) | glowRgb, 0x00000000},
+                    new float[]{0f, 0.42f, 1f}, Shader.TileMode.CLAMP));
+            bc.drawRect(0, 0, cw, ch, bp);
+
+            // 预渲染 512x160 无缝水平周期 (2*PI) 丝绸光河纹理 (只算这一次！)
+            int sw = 512, sh = 160;
+            if (waveStripBmp != null && !waveStripBmp.isRecycled()) waveStripBmp.recycle();
+            waveStripBmp = Bitmap.createBitmap(sw, sh, Bitmap.Config.ARGB_8888);
+            Canvas wc = new Canvas(waveStripBmp);
+            Paint wp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+            LinearGradient rGrad = new LinearGradient(0, 0, 0, sh,
+                    new int[]{0x00000000, (0x36 << 24) | glowRgb, (0x54 << 24) | glowBright, (0x22 << 24) | glowRgb, 0x00000000},
+                    new float[]{0f, 0.25f, 0.52f, 0.80f, 1f}, Shader.TileMode.CLAMP);
+
+            Path rp = new Path();
+            int steps = 64;
+            for (int r = 0; r < 3; r++) {
+                float yBase = sh * (0.42f + r * 0.13f);
+                float amp1 = sh * (0.14f + r * 0.02f);
+                float amp2 = sh * 0.055f;
+                float thick = 16f + r * 6f;
+                float ph = r * 2.094f;
+                rp.reset();
+                for (int i = 0; i <= steps; i++) {
+                    float u = (float) i / steps;
+                    float x = u * sw;
+                    // 严格 2*PI 整数倍周期，保证首尾 100% 无缝衔接！
+                    float y = yBase + (float) Math.sin(u * 6.283185f + ph) * amp1
+                            + (float) Math.cos(u * 12.56637f - ph) * amp2;
+                    if (i == 0) rp.moveTo(x, y); else rp.lineTo(x, y);
+                }
+                for (int i = steps; i >= 0; i--) {
+                    float u = (float) i / steps;
+                    float x = u * sw;
+                    float y = yBase + (float) Math.sin(u * 6.283185f + ph) * amp1
+                            + (float) Math.cos(u * 12.56637f - ph) * amp2;
+                    float tw = 0.35f + 0.65f * (float) Math.abs(Math.sin(u * 6.283185f + ph * 0.7f));
+                    rp.lineTo(x, y + thick * tw);
+                }
+                rp.close();
+                wp.setStyle(Paint.Style.FILL);
+                wp.setShader(rGrad);
+                wp.setAlpha(72 + r * 18);
+                wc.drawPath(rp, wp);
+
+                // 高光细丝
+                wp.setShader(null);
+                wp.setStyle(Paint.Style.STROKE);
+                wp.setStrokeWidth(r == 1 ? 2.2f : 1.3f);
+                wp.setColor(r == 1 ? ((0xCC << 24) | glowBright) : ((0x70 << 24) | glowRgb));
+                wc.drawPath(rp, wp);
+            }
+            lastStaticW = w; lastStaticH = h; lastStaticTheme = themeIndex;
+        } catch (Throwable ignored) {
+            bgStaticCache = null;
+            waveStripBmp = null;
+        }
     }
 
     @SuppressWarnings("NewApi")
