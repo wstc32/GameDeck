@@ -9,6 +9,8 @@
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
   <meta name="author" content="GameDeck" />
   <link rel="canonical" href="https://wstc32.github.io/GameDeck/" />
+  <link rel="alternate" type="text/markdown" title="LLM Summary" href="https://wstc32.github.io/GameDeck/llms.txt" />
+  <link rel="alternate" type="text/markdown" title="LLM Full Docs" href="https://wstc32.github.io/GameDeck/llms-full.txt" />
 
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://wstc32.github.io/GameDeck/" />
@@ -308,9 +310,9 @@
       </a>
       <div class="nav-right">
         <nav class="nav-links">
-          <a href="#visual" data-i18n="nav_how"></a>
-          <a href="#features" data-i18n="nav_feat"></a>
-          <a href="#compat" data-i18n="nav_compat"></a>
+          <a href="#visual" data-i18n="nav_how">上手体验</a>
+          <a href="#features" data-i18n="nav_feat">核心优势</a>
+          <a href="#compat" data-i18n="nav_compat">设备兼容</a>
           <a href="https://github.com/wstc32/GameDeck" target="_blank" rel="noopener">GitHub</a>
         </nav>
         <select id="lang-select" class="lang-select" aria-label="Language">
@@ -331,23 +333,23 @@
 
   <main class="container">
     <section class="hero">
-      <div class="badge"><span class="badge-dot"></span><span data-i18n="badge"></span></div>
-      <h1 data-i18n="hero_title"></h1>
-      <p class="hero-sub" data-i18n="hero_sub"></p>
+      <div class="badge"><span class="badge-dot"></span><span data-i18n="badge">开源免费 · 0 联网权限 · 全 4 架构通用版</span></div>
+      <h1 data-i18n="hero_title">让每一台手机、平板与掌机，都拥有丝滑主机级游戏桌面</h1>
+      <p class="hero-sub" data-i18n="hero_sub">不到 900KB，零依赖 Rust 内核。不联网、无广告、不抢游戏内存，完美兼容 Android 4.1 至 15，装上即用。</p>
 
       <div class="actions">
         <a class="btn btn-primary" href="https://github.com/wstc32/GameDeck/releases/latest">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span data-i18n="btn_dl"></span>
+          <span data-i18n="btn_dl">下载通用版 APK (857 KB)</span>
         </a>
-        <a class="btn btn-secondary" href="https://github.com/wstc32/GameDeck" target="_blank" rel="noopener" data-i18n="btn_src"></a>
+        <a class="btn btn-secondary" href="https://github.com/wstc32/GameDeck" target="_blank" rel="noopener" data-i18n="btn_src">查看开源源码</a>
       </div>
 
       <div class="metrics">
-        <div class="metric"><strong>857 KB</strong><span data-i18n="m_size"></span></div>
-        <div class="metric"><strong>0</strong><span data-i18n="m_net"></span></div>
-        <div class="metric"><strong>4.1 – 15</strong><span data-i18n="m_os"></span></div>
-        <div class="metric"><strong>16</strong><span data-i18n="m_lang"></span></div>
+        <div class="metric"><strong>857 KB</strong><span data-i18n="m_size">全架构通用包体积</span></div>
+        <div class="metric"><strong>0</strong><span data-i18n="m_net">联网权限与广告</span></div>
+        <div class="metric"><strong>4.1 – 15</strong><span data-i18n="m_os">Android 全版本支持</span></div>
+        <div class="metric"><strong>16</strong><span data-i18n="m_lang">内置多语言与像素软解</span></div>
       </div>
 
       <div class="device-frame">
@@ -372,30 +374,30 @@
 
     <section id="visual">
       <div class="sec-head">
-        <h2 data-i18n="how_title"></h2>
-        <p data-i18n="how_sub"></p>
+        <h2 data-i18n="how_title">一眼看懂，30 秒直觉上手</h2>
+        <p data-i18n="how_sub">无需复杂教程，触屏手势与手柄按键自然衔接。</p>
       </div>
       <div class="visual-grid">
         <div class="v-card">
           <div class="v-icon">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
           </div>
-          <h3 data-i18n="h1_t"></h3>
-          <p data-i18n="h1_d"></p>
+          <h3 data-i18n="h1_t">上滑打开全部应用</h3>
+          <p data-i18n="h1_d">120Hz 丝滑瀑布流抽屉，顶部下拉即可跟手退回首页。</p>
         </div>
         <div class="v-card">
           <div class="v-icon">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
           </div>
-          <h3 data-i18n="h2_t"></h3>
-          <p data-i18n="h2_d"></p>
+          <h3 data-i18n="h2_t">下滑 / R1+↓ 快捷侧边栏</h3>
+          <p data-i18n="h2_d">随时调节亮度、音量、横屏锁与清后台，支持左/右惯手且绝不遮挡游戏。</p>
         </div>
         <div class="v-card">
           <div class="v-icon">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M7 12h4m-2-2v4"/><circle cx="15.5" cy="11" r="1"/><circle cx="17.5" cy="13" r="1"/></svg>
           </div>
-          <h3 data-i18n="h3_t"></h3>
-          <p data-i18n="h3_d"></p>
+          <h3 data-i18n="h3_t">全界面手柄与触屏双操控</h3>
+          <p data-i18n="h3_d">内置可视化双摇杆调试、防漂移死区与 A/B 键位互换，即插即玩。</p>
         </div>
       </div>
     </section>
@@ -408,58 +410,58 @@
       <div class="shot-grid">
         <figure class="shot-card">
           <img src="./screenshots/home.webp" alt="GameDeck Home Screen" loading="lazy" />
-          <figcaption class="shot-cap" data-i18n="g1"></figcaption>
+          <figcaption class="shot-cap" data-i18n="g1">首页桌面 · 星辰流光与统一圆角图标</figcaption>
         </figure>
         <figure class="shot-card">
           <img src="./screenshots/drawer.webp" alt="GameDeck App Drawer" loading="lazy" />
-          <figcaption class="shot-cap" data-i18n="g2"></figcaption>
+          <figcaption class="shot-cap" data-i18n="g2">全部应用 · 120Hz 瀑布流抽屉</figcaption>
         </figure>
         <figure class="shot-card">
           <img src="./screenshots/sidebar.webp" alt="GameDeck Quick Sidebar" loading="lazy" />
-          <figcaption class="shot-cap" data-i18n="g3"></figcaption>
+          <figcaption class="shot-cap" data-i18n="g3">掌机快捷侧边栏 · 绝不遮挡游戏</figcaption>
         </figure>
         <figure class="shot-card">
           <img src="./screenshots/onboarding.webp" alt="GameDeck First Launch Onboarding" loading="lazy" />
-          <figcaption class="shot-cap" data-i18n="g4"></figcaption>
+          <figcaption class="shot-cap" data-i18n="g4">首次引导 · 默认桌面防误跳保护</figcaption>
         </figure>
       </div>
     </section>
 
     <section id="features">
       <div class="sec-head">
-        <h2 data-i18n="feat_title"></h2>
-        <p data-i18n="feat_sub"></p>
+        <h2 data-i18n="feat_title">为游戏性能与老旧设备深度打磨</h2>
+        <p data-i18n="feat_sub">去掉一切商业冗余，把每一分算力与内存还给游戏。</p>
       </div>
       <div class="feat-grid">
-        <div class="f-card"><span class="f-tag">OFFLINE</span><h3 data-i18n="f1_t"></h3><p data-i18n="f1_d"></p></div>
-        <div class="f-card"><span class="f-tag">PERFORMANCE</span><h3 data-i18n="f2_t"></h3><p data-i18n="f2_d"></p></div>
-        <div class="f-card"><span class="f-tag">ONBOARDING</span><h3 data-i18n="f3_t"></h3><p data-i18n="f3_d"></p></div>
-        <div class="f-card"><span class="f-tag">16 LANGUAGES</span><h3 data-i18n="f4_t"></h3><p data-i18n="f4_d"></p></div>
-        <div class="f-card"><span class="f-tag">CONTROLLER</span><h3 data-i18n="f5_t"></h3><p data-i18n="f5_d"></p></div>
-        <div class="f-card"><span class="f-tag">OPEN LIBRARY</span><h3 data-i18n="f6_t"></h3><p data-i18n="f6_d"></p></div>
+        <div class="f-card"><span class="f-tag">OFFLINE</span><h3 data-i18n="f1_t">系统级彻底离线</h3><p data-i18n="f1_d">安装包不申请 INTERNET 权限，无任何广告、遥测、弹窗或强制登录。</p></div>
+        <div class="f-card"><span class="f-tag">PERFORMANCE</span><h3 data-i18n="f2_t">启动游戏自动让路</h3><p data-i18n="f2_d">低配设备自动低档启动，进入游戏瞬间停止动态壁纸并释放图标缓存与内存。</p></div>
+        <div class="f-card"><span class="f-tag">ONBOARDING</span><h3 data-i18n="f3_t">纯图形化首次引导</h3><p data-i18n="f3_d">首次打开提供 3 步直观动画教学，无需阅读大段文字即可完成语言与键位初设。</p></div>
+        <div class="f-card"><span class="f-tag">16 LANGUAGES</span><h3 data-i18n="f4_t">16 国语言像素软解</h3><p data-i18n="f4_d">自动检测设备字库，精简系统缺字时自动切换内置 16×16 像素点阵字库，彻底告别乱码方框。</p></div>
+        <div class="f-card"><span class="f-tag">CONTROLLER</span><h3 data-i18n="f5_t">专业手柄调试仪</h3><p data-i18n="f5_d">实时监测双摇杆坐标与 L2/R2 扳机行程，一键校准死区与确认/返回键布局。</p></div>
+        <div class="f-card"><span class="f-tag">OPEN LIBRARY</span><h3 data-i18n="f6_t">开放串流与本地游戏库</h3><p data-i18n="f6_d">自动优先展示主流串流客户端，开放绑定本机模拟器与外置 TF 卡目录及离线封面。</p></div>
       </div>
     </section>
 
     <section id="compat">
       <div class="sec-head">
-        <h2 data-i18n="comp_title"></h2>
-        <p data-i18n="comp_sub"></p>
+        <h2 data-i18n="comp_title">一份安装包，通吃几乎所有安卓硬件</h2>
+        <p data-i18n="comp_sub">无需分辨 CPU 型号，通用包内置 4 大架构原生内核与冷门架构兜底。</p>
       </div>
       <div class="table-box">
         <table>
           <thead>
             <tr>
-              <th data-i18n="th_abi"></th>
-              <th data-i18n="th_dev"></th>
-              <th data-i18n="th_eng"></th>
+              <th data-i18n="th_abi">硬件架构</th>
+              <th data-i18n="th_dev">适用设备</th>
+              <th data-i18n="th_eng">运行引擎</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td><strong>arm64-v8a</strong></td><td data-i18n="abi_64"></td><td>Native Rust + GPU Shaders</td></tr>
-            <tr><td><strong>armeabi-v7a</strong></td><td data-i18n="abi_32"></td><td>Native Rust + OpenGL ES 2.0</td></tr>
-            <tr><td><strong>x86_64</strong></td><td data-i18n="abi_x64"></td><td>Native Rust</td></tr>
-            <tr><td><strong>x86 (i686)</strong></td><td data-i18n="abi_x86"></td><td>Native Rust</td></tr>
-            <tr><td><strong>Fallback</strong></td><td data-i18n="abi_fb"></td><td data-i18n="abi_fb_eng"></td></tr>
+            <tr><td><strong>arm64-v8a</strong></td><td data-i18n="abi_64">现代智能手机、主流平板、高性能便携游戏机</td><td>Native Rust + GPU Shaders</td></tr>
+            <tr><td><strong>armeabi-v7a</strong></td><td data-i18n="abi_32">32 位淘汰老手机、入门级国产芯片掌机、Android 4.1–9 旧设备</td><td>Native Rust + OpenGL ES 2.0</td></tr>
+            <tr><td><strong>x86_64</strong></td><td data-i18n="abi_x64">64 位 x86 安卓设备、桌面端安卓运行环境</td><td>Native Rust</td></tr>
+            <tr><td><strong>x86 (i686)</strong></td><td data-i18n="abi_x86">32 位 x86 架构老平板与轻量运行环境</td><td>Native Rust</td></tr>
+            <tr><td><strong>Fallback</strong></td><td data-i18n="abi_fb">其他小众架构或精简定制系统</td><td data-i18n="abi_fb_eng">内置纯 Java 自动兜底，零闪退</td></tr>
           </tbody>
         </table>
       </div>
@@ -467,9 +469,9 @@
 
     <section>
       <div class="cta-panel">
-        <h2 data-i18n="cta_t"></h2>
-        <p data-i18n="cta_d"></p>
-        <a class="btn btn-primary" href="https://github.com/wstc32/GameDeck/releases/latest" data-i18n="btn_dl"></a>
+        <h2 data-i18n="cta_t">立即体验纯净极速的游戏桌面</h2>
+        <p data-i18n="cta_d">完全免费、MIT 协议开源，无需 Root，下载即装即用。</p>
+        <a class="btn btn-primary" href="https://github.com/wstc32/GameDeck/releases/latest" data-i18n="btn_dl">下载通用版 APK (857 KB)</a>
       </div>
     </section>
   </main>
@@ -479,6 +481,7 @@
       <span>GameDeck · MIT Open Source</span>
       <a href="https://github.com/wstc32/GameDeck" target="_blank" rel="noopener">GitHub</a>
       <a href="https://wstc32.github.io/GameDeck/llms.txt">llms.txt</a>
+      <a href="https://wstc32.github.io/GameDeck/llms-full.txt">llms-full.txt</a>
       <a href="https://wstc32.github.io/GameDeck/sitemap.xml">Sitemap</a>
     </div>
   </footer>

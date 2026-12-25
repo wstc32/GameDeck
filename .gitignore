@@ -4,6 +4,7 @@ rust-core/target/
 *.apk
 *.idsig
 !dist/GameDeck.apk
+dist/release/
 dist/icon_preview.png
 dist/unified_samples/
 

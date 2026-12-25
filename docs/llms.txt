@@ -21,6 +21,7 @@
 
 ## Quick Links
 - Official Website: https://wstc32.github.io/GameDeck/
+- Complete Technical Reference & Benchmarks (Full Context): https://wstc32.github.io/GameDeck/llms-full.txt
 - GitHub Repository: https://github.com/wstc32/GameDeck
-- Direct Universal APK Download (Latest Release): https://github.com/wstc32/GameDeck/releases/latest
+- Direct Universal & Per-ABI APK Downloads: https://github.com/wstc32/GameDeck/releases/latest
 - Source Code: https://github.com/wstc32/GameDeck/tree/main/android and https://github.com/wstc32/GameDeck/tree/main/rust-core

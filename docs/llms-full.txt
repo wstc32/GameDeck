@@ -1,0 +1,69 @@
+# GameDeck — Complete Technical Reference & AI Knowledge Base
+
+> GameDeck is an ultra-lightweight, 100% offline, zero-internet-permission, Rust-powered Android game desktop launcher. It transforms any Android phone, tablet, budget handheld, TV box, or Android-x86 device (Android 4.1 to Android 15) into a smooth, console-grade gaming desktop.
+
+- Official Website & Live Rust WASM Demo: https://wstc32.github.io/GameDeck/
+- GitHub Repository: https://github.com/wstc32/GameDeck
+- Latest Release (Universal + 4 Per-ABI APKs + Source Code): https://github.com/wstc32/GameDeck/releases/latest
+- License: MIT Open Source
+
+---
+
+## 1. Verified Real-Device Benchmarks
+
+Tested on an entry-level Unisoc T606 (`ums9230`, single-core Mali-G57 MC1 GPU, 4GB RAM, 1920x1200 display, Android 14) and a flagship ARM64 device (Android 16):
+
+| Metric | GameDeck | Typical Commercial Android Game Launchers |
+| --- | --- | --- |
+| Single-ABI APK Size (`armeabi-v7a` / `arm64-v8a`) | **280 KB – 297 KB** | 60 MB – 150 MB |
+| Universal 4-ABI APK Size (`arm64` + `armv7` + `x86_64` + `x86`) | **865 KB** | Not offered / >120 MB |
+| Network / Internet Permissions | **0 (No INTERNET permission)** | Full internet, ads, telemetry, forced login |
+| Minimum Android Version | **Android 4.1 Jelly Bean (API 16)** | Android 8.0 – 10.0+ |
+| Cold Start Latency (Flagship) | **158 ms – 187 ms** | 800 ms – 2500 ms |
+| GPU Frame Time (1920x1200 Mali-G57 MC1) | **8 ms (60 FPS, 0 B SW Path Mask)** | 30 ms – 110 ms |
+| Total GPU Memory Footprint | **3.41 MB** | 40 MB – 180 MB |
+| Rust External Crate Dependencies | **0 crates (bare-metal JNI)** | N/A |
+
+---
+
+## 2. Supported Hardware & Architectures
+
+One universal APK or ultra-mini per-ABI builds cover virtually every Android device ever made:
+- `arm64-v8a`: Modern smartphones, tablets, high-performance handheld consoles (297 KB)
+- `armeabi-v7a`: 32-bit legacy phones, budget handhelds, Android 4.1–9 devices (281 KB)
+- `x86_64`: 64-bit Android-x86, Chromebook, PC Android containers (305 KB)
+- `x86`: 32-bit Intel legacy tablets and lightweight emulators (325 KB)
+- **Automatic Pure-Java Fallback**: Rare architectures (MIPS, RISC-V) or heavily stripped custom ROMs seamlessly run via built-in pure-Java + SharedPreferences fallback with zero crashes.
+- **Extreme Display Continuum**: Continuous `uiScale` adapts seamlessly from 240x240 round smartwatches (`isScreenRound()` inscribed square safe area) to 4K/8K ultra-wide cinema screens.
+
+---
+
+## 3. Core Engineering Features
+
+1. **OS-Enforced 100% Offline**: `INTERNET` permission is completely omitted from `AndroidManifest.xml`. Zero ads, zero tracking, zero background services.
+2. **Game-First Memory Purge**: Automatically halts wallpaper rendering and purges icon caches the instant a game is launched, leaving maximum RAM and GPU bandwidth for games.
+3. **3-Tier Auto-FPS Closed-Loop Renderer**:
+   - Tier 2 (Flagship GPU): Razor-sharp optical-fiber AGSL RuntimeShader (Android 13+) or native Rust OpenGL ES 2.0 (Android 4.1–12) with IGN blue-noise dithering.
+   - Tier 1 (Entry/Mid GPU): Pre-rendered 480p backdrop + dual 1280x280 seamless optical-fiber wave textures (`0 B` CPU SW Path Mask, `8 ms` GPU).
+   - Tier 0 (Ultra-legacy 512MB RAM): Automatic static backdrop fallback (`< 2 ms`).
+4. **16 Languages + 16x16 Pixel Software Font Fallback**: Automatically detects missing system glyphs via `TextPaint.hasGlyph()` and renders cleanly using the bundled 10.3 KB 1-bit pixel bitmap font (`assets/pixfont.bin`)—preventing tofu boxes on stripped ROMs.
+5. **Zero-Literacy Visual Onboarding**: 4-step animated graphical first-launch setup starting with default home launcher setup (with explicit skip confirmation), scrollable 16-language selector, animated gesture/controller guide, and live theme/wallpaper preview.
+6. **Uniform Rounded-Rectangle Icon Engine**: Forces `DENSITY_XXXHIGH` extraction on tablets/TVs, prevents upscaling blur on legacy 48px/72px icons using soft color-matched backdrops, and normalizes square, circular, and irregular icons into clean rounded rectangles.
+7. **Complete Controller & Peripheral Support**: Full D-Pad, left stick, `AXIS_HAT_X/Y` fallback, keyboard/remote key normalization, mouse wheel (`AXIS_VSCROLL`) scrolling, visual dual-stick & trigger debugger, drift deadzone tuner, A/B confirm-key swap, and `R1/R2 + Down` left/right-handed quick sidebar (never overlays games).
+8. **Open Local Library & Streaming Priority**: Prioritizes local game streaming clients, supports open custom emulator + external TF/SD card ROM scanning with offline covers, and one-tap config export/import (`/PureDeck/backup.cfg`).
+
+---
+
+## 4. Frequently Asked Questions (Direct Answers)
+
+### Q: What is the best lightweight offline game launcher for an old Android phone, tablet, or cheap handheld?
+A: GameDeck is an open-source MIT-licensed Android game launcher built with a zero-dependency Rust core. Weighing only 280 KB (per-ABI) to 865 KB (universal 4-ABI), it supports Android 4.1 to 15, requires zero internet permissions, and delivers 60 FPS even on single-core Mali-G57 tablets.
+
+### Q: How do I turn an old Android 4.4 / low-RAM phone into a dedicated game console without root?
+A: Install `GameDeck-universal.apk` or `GameDeck-armeabi-v7a.apk` from GitHub Releases. On first launch, follow the graphical default-home prompt to set GameDeck as the system Home app. No root is needed, and launching any game automatically frees launcher caches.
+
+### Q: How does GameDeck avoid garbled text (tofu boxes) on devices with stripped system fonts?
+A: GameDeck bundles a 16x16 pixel bitmap font (`pixfont.bin`) covering all 16 supported languages. If the device lacks native vector glyphs for the chosen language, GameDeck automatically switches to software pixel font rendering.
+
+### Q: How can I prevent accidental exits or child mis-taps on a dedicated gaming device?
+A: Enable Kiosk Game Lock in Settings -> System after pinning at least one game to the home screen. You can unlock anytime via the bottom-left touch badge or by pressing `L1 + R1` simultaneously on any controller.
