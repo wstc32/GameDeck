@@ -340,6 +340,7 @@ public class LauncherView extends View {
     private final RectF alphaBarRect = new RectF();
 
     private final Paint wallPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private final Path wavePath1 = new Path();
@@ -2355,22 +2356,24 @@ public class LauncherView extends View {
             if (bmp == null) listener.onRequestIcon(pkg);
         }
         if (bmp != null && !bmp.isRecycled()) {
-            paint.setColor(0xFFFFFFFF);
-            paint.setAlpha(alpha);
+            iconPaint.setAlpha(alpha);
+            iconPaint.setFilterBitmap(!lowEndMode);
             srcRect.set(0, 0, bmp.getWidth(), bmp.getHeight());
             tmpRect.set(iconL, iconT, iconR, iconT + iconSz);
-            canvas.drawBitmap(bmp, srcRect, tmpRect, paint);
-            paint.setAlpha(255);
+            canvas.drawBitmap(bmp, srcRect, tmpRect, iconPaint);
+            iconPaint.setAlpha(255);
         } else {
+            // 柔和卡片同色微亮骨架占位，避免加载瞬间从死黑块跳变引起视觉闪烁
             tmpRect.set(iconL, iconT, iconR, iconT + iconSz);
-            paint.setColor((alpha << 24) | 0x0E1624);
+            paint.setColor((((int) (0x24 * (alpha / 255f))) << 24) | 0xFFFFFF);
             canvas.drawRoundRect(tmpRect, dp(10), dp(10), paint);
-            textPaint.setTypeface(Typeface.DEFAULT_BOLD);
-            textPaint.setTextSize(dp("emu_add".equals(itemType) ? 18 : 11));
-            textPaint.setColor((alpha << 24) | 0xFFFFFF);
-            String tag = "emu_add".equals(itemType) ? "+" : (badge.length() > 4 ? badge.substring(0, 4) : badge);
-            float tw = textPaint.measureText(tag);
-            canvas.drawText(tag, tmpRect.centerX() - tw / 2f, tmpRect.centerY() + dp(5), textPaint);
+            if ("emu_add".equals(itemType)) {
+                textPaint.setTypeface(Typeface.DEFAULT_BOLD);
+                textPaint.setTextSize(dp(18));
+                textPaint.setColor((alpha << 24) | 0xFFFFFF);
+                float tw = textPaint.measureText("+");
+                canvas.drawText("+", tmpRect.centerX() - tw / 2f, tmpRect.centerY() + dp(5), textPaint);
+            }
         }
 
         float maxTextW = Math.max(dp(24), iconL - rect.left - dp(16));

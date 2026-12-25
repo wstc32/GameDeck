@@ -317,9 +317,17 @@ public class MainActivity extends Activity implements LauncherView.Listener {
     }
 
     private void rebuildIconCache() {
-        if (iconCache != null) iconCache.evictAll();
-        int maxEntries = lowEndMode ? 24 : 48;
-        iconCache = new LruCache<>(maxEntries);
+        int maxEntries = lowEndMode ? 72 : 180;
+        LruCache<String, Bitmap> next = new LruCache<>(maxEntries);
+        // 硬件档位无感升档时无损保留已解码图标，彻底杜绝 500ms 时整屏图标闪一下！
+        if (iconCache != null) {
+            for (Map.Entry<String, Bitmap> entry : iconCache.snapshot().entrySet()) {
+                if (entry.getValue() != null && !entry.getValue().isRecycled()) {
+                    next.put(entry.getKey(), entry.getValue());
+                }
+            }
+        }
+        iconCache = next;
         if (launcherView != null) launcherView.setIconCache(iconCache);
     }
 
@@ -1441,6 +1449,7 @@ public class MainActivity extends Activity implements LauncherView.Listener {
                 }
             }
             mainHandler.post(() -> {
+                if (iconCache != null) iconCache.evictAll();
                 rebuildIconCache();
                 refreshUi();
                 Toast.makeText(this, "已清除本地图标缓存", Toast.LENGTH_SHORT).show();
