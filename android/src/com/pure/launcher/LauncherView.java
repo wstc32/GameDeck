@@ -113,6 +113,8 @@ public class LauncherView extends View {
     private final List<RectF> langPickerGridRects = new ArrayList<>();
     private final RectF langClipRect = new RectF();
     private float langScrollY = 0f, maxLangScrollY = 0f;
+    private final RectF settingsPanelRect = new RectF();
+    private float settingsScrollY = 0f, maxSettingsScrollY = 0f;
     private boolean sidebarOpen = false;
     private float sidebarAnim = 0f;      // 0=关闭, 1=展开
     private int sidebarFocus = 0;        // 0=亮度, 1=音量, 2=横屏方向, 3=壁纸模式, 4=清后台, 5=手柄调试, 6=系统设置
@@ -229,6 +231,8 @@ public class LauncherView extends View {
                     pickerScrollY = Math.max(0f, Math.min(maxPickerScrollY, scroller.getCurrY()));
                 } else if (activeTab == 0) {
                     homeScrollX = Math.max(0f, Math.min(maxHomeScrollX, scroller.getCurrX()));
+                } else if (activeTab == 3) {
+                    settingsScrollY = Math.max(0f, Math.min(maxSettingsScrollY, scroller.getCurrY()));
                 } else {
                     scrollY = Math.max(0f, Math.min(maxScrollY, scroller.getCurrY()));
                 }
@@ -993,6 +997,7 @@ public class LauncherView extends View {
         if (prevTab != activeTab) {
             scroller.forceFinished(true);
             scrollY = 0f;
+            settingsScrollY = 0f;
             homeScrollX = 0f;
             targetHomeScrollX = 0f;
             drawerAnim = 0f;
@@ -1066,6 +1071,9 @@ public class LauncherView extends View {
         } else if (activeTab == 0 && !welcomeOpen && !menuOpen && !sidebarOpen) {
             homeScrollX = Math.max(0f, Math.min(maxHomeScrollX, homeScrollX + delta));
             targetHomeScrollX = homeScrollX;
+            invalidate();
+        } else if (activeTab == 3 && !welcomeOpen && !menuOpen && !sidebarOpen) {
+            settingsScrollY = Math.max(0f, Math.min(maxSettingsScrollY, settingsScrollY + delta));
             invalidate();
         } else if ((activeTab == 1 || activeTab == 2) && !welcomeOpen && !menuOpen && !sidebarOpen) {
             scrollY = Math.max(0f, Math.min(maxScrollY, scrollY + delta));
@@ -1509,24 +1517,32 @@ public class LauncherView extends View {
             clockColor = 0xAAFFFFFF;
         }
 
+        // 中央时钟 + 日期：基于顶栏与底部聚焦图标之间的真实可用中空区动态居中与自适应字号，绝不撞车！
+        float baseBottom = h - safeBottomPx - dp(44);
+        float midTop = navY + dp(20);
+        float midBot = baseBottom - dp(112);
+        float midH = Math.max(dp(44), midBot - midTop);
+        float clockSz = Math.min(dp(56), Math.max(dp(28), midH * 0.44f));
+        float clockY = midTop + midH * 0.50f + clockSz * 0.24f + burnShiftY;
+
         textPaint.setTypeface(Typeface.DEFAULT_BOLD);
-        textPaint.setTextSize(dp(56));
+        textPaint.setTextSize(clockSz);
         textPaint.setColor(clockColor);
         float btW = textPaint.measureText(bigTime);
-        float clockY = h * 0.44f + burnShiftY;
         canvas.drawText(bigTime, (w - btW) / 2f + burnShiftX, clockY, textPaint);
 
-        textPaint.setTypeface(Typeface.DEFAULT);
-        textPaint.setTextSize(dp(12.5f));
-        textPaint.setColor(0xCCFFFFFF);
-        float dlW = textPaint.measureText(dateLine);
-        canvas.drawText(dateLine, (w - dlW) / 2f + burnShiftX, clockY + dp(25), textPaint);
+        if (midH >= dp(62)) {
+            textPaint.setTypeface(Typeface.DEFAULT);
+            textPaint.setTextSize(Math.min(dp(12.5f), clockSz * 0.25f));
+            textPaint.setColor(0xCCFFFFFF);
+            float dlW = textPaint.measureText(dateLine);
+            canvas.drawText(dateLine, (w - dlW) / 2f + burnShiftX, clockY + dp(22), textPaint);
+        }
 
         // 底部 PS5 风格实色方图标横排 (带安全区裁切、超前预取、精准滚动与横向滚动微条，放 50 个图标也稳如泰山)
         float smallSz = dp(64);
         float focusSz = smallSz + (dp(90) - smallSz) * focusScaleAnim;
         float gap = dp(14);
-        float baseBottom = h - safeBottomPx - dp(44);
         float stripLeft = safeLeftPx;
         float stripRight = w - safeRightPx;
 
@@ -1640,10 +1656,18 @@ public class LauncherView extends View {
         paint.setColor(0xBBFFFFFF);
         canvas.drawPath(tri, paint);
 
+        // 窄屏/方屏防底栏撞车：仅在右侧有足够空间时显示完整 4 键提示，否则精简为 2 键
         if (!hideHints) {
-            drawMonochromeGamepadHintBar(canvas, w - safeRightPx, botY,
-                    new String[]{"A", "X", "Y", "R1+↓"},
-                    new String[]{I18n.t(I18n.K_HINT_LAUNCH), I18n.t(I18n.K_HINT_PIN), I18n.t(I18n.K_HINT_SEARCH), I18n.t(I18n.K_HINT_SIDEBAR)});
+            float availHintW = (w * 0.5f - dp(42)) - safeRightPx;
+            if (availHintW >= dp(185)) {
+                drawMonochromeGamepadHintBar(canvas, w - safeRightPx, botY,
+                        new String[]{"A", "X", "Y", "R1+↓"},
+                        new String[]{I18n.t(I18n.K_HINT_LAUNCH), I18n.t(I18n.K_HINT_PIN), I18n.t(I18n.K_HINT_SEARCH), I18n.t(I18n.K_HINT_SIDEBAR)});
+            } else if (availHintW >= dp(96)) {
+                drawMonochromeGamepadHintBar(canvas, w - safeRightPx, botY,
+                        new String[]{"A", "R1+↓"},
+                        new String[]{I18n.t(I18n.K_HINT_LAUNCH), I18n.t(I18n.K_HINT_SIDEBAR)});
+            }
         }
     }
 
@@ -1686,10 +1710,11 @@ public class LauncherView extends View {
         paint.setColor(0xFF0E1626);
         canvas.drawRoundRect(alphaBarRect, dp(9), dp(9), paint);
         float stepY = (cBot - cTop - dp(8)) / ALPHA_INDEX.length;
+        int alphaStride = stepY < dp(8.5f) ? 2 : 1; // 极矮屏自动隔项抽稀显示，绝不重叠糊成一团
         textPaint.setTypeface(Typeface.DEFAULT);
         textPaint.setTextSize(dp(7.5f));
         textPaint.setColor(0xAAFFFFFF);
-        for (int i = 0; i < ALPHA_INDEX.length; i++) {
+        for (int i = 0; i < ALPHA_INDEX.length; i += alphaStride) {
             float ay = cTop + dp(9) + i * stepY;
             float aw = textPaint.measureText(ALPHA_INDEX[i]);
             canvas.drawText(ALPHA_INDEX[i], alphaLeft + (alphaW - aw) / 2f, ay, textPaint);
@@ -1711,6 +1736,14 @@ public class LauncherView extends View {
         if (scrollY < 0f) scrollY = 0f;
 
         if (!isPreview) cardRects.clear();
+        if (items.isEmpty()) {
+            // 空状态清晰提示 (如收藏为空或搜索无结果，避免空白让用户以为卡死)
+            textPaint.setTypeface(Typeface.DEFAULT_BOLD);
+            textPaint.setTextSize(dp(13.5f));
+            textPaint.setColor(0x88FFFFFF);
+            String emptyTxt = searchQuery.isEmpty() ? "—" : ("No Match: " + searchQuery);
+            canvas.drawText(emptyTxt, (leftMargin + alphaLeft) * 0.5f - textPaint.measureText(emptyTxt) * 0.5f, (cTop + cBot) * 0.5f, textPaint);
+        }
         String lastLetter = "";
         long wfElapsed = android.os.SystemClock.uptimeMillis() - waterfallStartMs;
         float prefetchTop = cTop - (tileH + gap) * 2f;
@@ -1856,13 +1889,24 @@ public class LauncherView extends View {
 
     // ==================== 4. 极简自适配设置页 (已去掉 4:3 与低配手动开关) ====================
     private void drawSettingsPage(Canvas canvas, int w, int h, boolean isPreview) {
-        float leftW = safeLeftPx + dp(142);
-        float catY = safeTopPx + dp(44);
+        float leftW = safeLeftPx + Math.min(dp(146), w * 0.25f);
+        float btnL = safeLeftPx;
+        float btnR = leftW - dp(12);
+        float botEdge = h - safeBottomPx - dp(6);
+        RectF bMenu = new RectF(btnL, botEdge - dp(26), Math.min(btnR, btnL + dp(72)), botEdge);
+        RectF bSys = new RectF(btnL, bMenu.top - dp(38), btnR, bMenu.top - dp(10));
+        RectF bHome = new RectF(btnL, bSys.top - dp(36), btnR, bSys.top - dp(8));
+
+        // 左侧分类高度自适应可用空间，绝不与左下角按钮重叠
+        float catStartY = safeTopPx + dp(40);
+        float catAvailH = Math.max(dp(96), bHome.top - dp(8) - catStartY);
+        float catStep = Math.min(dp(40), catAvailH / 4f);
+        float catY = catStartY;
         String[] catNames = {I18n.t(I18n.K_CAT_THEME), I18n.t(I18n.K_CAT_HANDHELD), I18n.t(I18n.K_CAT_GAMEPAD), I18n.t(I18n.K_CAT_APP_EMU)};
         if (!isPreview) settingCatRects.clear();
         for (int i = 0; i < catNames.length; i++) {
             boolean sel = (i == settingCategory);
-            RectF cr = new RectF(safeLeftPx, catY, leftW - dp(8), catY + dp(34));
+            RectF cr = new RectF(safeLeftPx, catY, leftW - dp(8), catY + Math.min(dp(34), catStep - dp(2)));
             if (!isPreview) settingCatRects.add(cr);
             if (sel) {
                 paint.setColor(0xFFFFFFFF);
@@ -1871,16 +1915,10 @@ public class LauncherView extends View {
             textPaint.setTypeface(sel ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             textPaint.setTextSize(dp(13));
             textPaint.setColor(sel ? 0xFFFFFFFF : 0x99FFFFFF);
-            I18n.drawText(canvas, catNames[i], cr.left + dp(14), cr.centerY() + dp(4.5f), textPaint);
-            catY += dp(40);
+            String ellCat = TextUtils.ellipsize(catNames[i], textPaint, Math.max(dp(40), cr.width() - dp(18)), TextUtils.TruncateAt.END).toString();
+            I18n.drawText(canvas, ellCat, cr.left + dp(14), cr.centerY() + dp(4.5f), textPaint);
+            catY += catStep;
         }
-
-        float btnL = safeLeftPx;
-        float btnR = leftW - dp(12);
-        float botEdge = h - safeBottomPx - dp(6);
-        RectF bMenu = new RectF(btnL, botEdge - dp(26), btnL + dp(68), botEdge);
-        RectF bSys = new RectF(btnL, bMenu.top - dp(40), btnR, bMenu.top - dp(10));
-        RectF bHome = new RectF(btnL, bSys.top - dp(38), btnR, bSys.top - dp(8));
         if (!isPreview) {
             menuBtnRect.set(bMenu);
             sysSettingBtnRect.set(bSys);
@@ -1892,13 +1930,13 @@ public class LauncherView extends View {
         textPaint.setTypeface(Typeface.DEFAULT_BOLD);
         textPaint.setTextSize(dp(11.5f));
         textPaint.setColor(0xFFFFFFFF);
-        String lblDefHome = I18n.t(I18n.K_SET_DEFAULT_HOME);
+        String lblDefHome = TextUtils.ellipsize(I18n.t(I18n.K_SET_DEFAULT_HOME), textPaint, Math.max(dp(40), bHome.width() - dp(14)), TextUtils.TruncateAt.END).toString();
         float htw = I18n.measureText(lblDefHome, textPaint);
         I18n.drawText(canvas, lblDefHome, bHome.centerX() - htw / 2f, bHome.centerY() + dp(4), textPaint);
 
         paint.setColor(0x38FFFFFF);
         canvas.drawRoundRect(bSys, dp(15), dp(15), paint);
-        String lblSysSet = I18n.t(I18n.K_SET_SYS_SETTINGS);
+        String lblSysSet = TextUtils.ellipsize(I18n.t(I18n.K_SET_SYS_SETTINGS), textPaint, Math.max(dp(40), bSys.width() - dp(14)), TextUtils.TruncateAt.END).toString();
         float stw = I18n.measureText(lblSysSet, textPaint);
         I18n.drawText(canvas, lblSysSet, bSys.centerX() - stw / 2f, bSys.centerY() + dp(4), textPaint);
 
@@ -1920,6 +1958,7 @@ public class LauncherView extends View {
         I18n.drawText(canvas, catNames[settingCategory], panelL + dp(4), panelT - dp(10), textPaint);
 
         RectF panel = new RectF(panelL, panelT, panelR, panelB);
+        if (!isPreview) settingsPanelRect.set(panel);
         paint.setColor(0x55060C18);
         canvas.drawRoundRect(panel, dp(14), dp(14), paint);
         paint.setStyle(Paint.Style.STROKE);
@@ -1940,9 +1979,14 @@ public class LauncherView extends View {
             volMinusRect.setEmpty(); volPlusRect.setEmpty();
         }
 
+        // 右侧设置面板支持丝滑上下滚动，任何矮屏/大屏/多设置项永不截断隐藏！
+        canvas.save();
+        canvas.clipRect(panel.left + dp(2), panel.top + dp(4), panel.right - dp(2), panel.bottom - dp(4));
+
         float rx = panelL + dp(20);
-        float rr = panelR - dp(20);
-        float ry = panelT + dp(10);
+        float rr = panelR - dp(22);
+        float ryStart = panelT + dp(10) - settingsScrollY;
+        float ry = ryStart;
 
         if (settingCategory == 0) {
             textPaint.setTypeface(Typeface.DEFAULT_BOLD);
@@ -2024,17 +2068,14 @@ public class LauncherView extends View {
             ry += dp(48);
             drawDivider(canvas, rx, rr, ry);
 
-            // 行5: 隐藏底部按键提示 + 重看欢迎引导
-            if (ry + dp(50) <= panelB) {
-                ry += dp(2);
-                drawToggleRow(canvas, rx, rr, ry, I18n.t(I18n.K_SET_HIDE_HINTS), "", hideHints, "set:hide_hints", isPreview);
-                ry += dp(46);
-            }
-            if (ry + dp(50) <= panelB) {
-                drawDivider(canvas, rx, rr, ry);
-                ry += dp(2);
-                drawActionRow(canvas, rx, rr, ry, I18n.t(I18n.K_WELCOME_TITLE), "Switch Style", "GO", "local:open_welcome", isPreview);
-            }
+            // 行5: 隐藏底部按键提示 + 重看欢迎引导 (面板可滚动，永不截断隐藏)
+            ry += dp(2);
+            drawToggleRow(canvas, rx, rr, ry, I18n.t(I18n.K_SET_HIDE_HINTS), "", hideHints, "set:hide_hints", isPreview);
+            ry += dp(48);
+            drawDivider(canvas, rx, rr, ry);
+            ry += dp(2);
+            drawActionRow(canvas, rx, rr, ry, I18n.t(I18n.K_WELCOME_TITLE), "Visual Guide", "GO", "local:open_welcome", isPreview);
+            ry += dp(56);
 
         } else if (settingCategory == 1) {
             // 掌机与系统: 方向锁 / 亮度与音量 / 状态栏硬件监控 / 一键清后台 / OLED防烧屏 / 儿童锁
@@ -2108,10 +2149,12 @@ public class LauncherView extends View {
 
             ry += dp(4);
             drawToggleRow(canvas, rx, rr, ry, "纯游戏机锁 (儿童防误触)", "隐藏抽屉/加号/设置，仅留首页置顶游戏", kioskLock, "opt:kiosk", isPreview);
+            ry += dp(56);
 
         } else if (settingCategory == 2) {
             // 专业可视化手柄调试面板
             drawGamepadDebugPanel(canvas, rx, rr, ry, panelB - dp(12), isPreview);
+            ry += dp(220);
 
         } else {
             drawToggleRow(canvas, rx, rr, ry, "显示系统应用", "在全部应用抽屉中显示系统组件", showSysApps, "set:sys_apps", isPreview);
@@ -2134,7 +2177,25 @@ public class LauncherView extends View {
             textPaint.setTextSize(dp(11.5f));
             textPaint.setColor(0xCCFFFFFF);
             String modeDesc = lowEndMode ? "低配省内存档" : "高配GPU加速档";
-            canvas.drawText("PureDeck v2.1 · " + modeDesc + " · " + gridColumns + "列自适配 · 零依赖裸Rust内核", rx, ry + dp(12), textPaint);
+            canvas.drawText("GameDeck v2.2 · " + modeDesc + " · " + gridColumns + "列自适配 · 零依赖裸Rust内核", rx, ry + dp(12), textPaint);
+            ry += dp(32);
+        }
+        canvas.restore();
+
+        float contentH = (ry - ryStart) + dp(24);
+        maxSettingsScrollY = Math.max(0f, contentH - panel.height());
+        if (settingsScrollY > maxSettingsScrollY) settingsScrollY = maxSettingsScrollY;
+        if (settingsScrollY < 0f) settingsScrollY = 0f;
+        if (maxSettingsScrollY > dp(4) && !isPreview) {
+            float sbX = panel.right - dp(7);
+            float sbTop = panel.top + dp(14);
+            float sbH = panel.height() - dp(28);
+            paint.setColor(0x1EFFFFFF);
+            canvas.drawRoundRect(new RectF(sbX, sbTop, sbX + dp(3), sbTop + sbH), dp(1.5f), dp(1.5f), paint);
+            float th = Math.max(dp(24), sbH * (panel.height() / Math.max(panel.height(), contentH)));
+            float ty = sbTop + (sbH - th) * (settingsScrollY / maxSettingsScrollY);
+            paint.setColor(0x88FFFFFF);
+            canvas.drawRoundRect(new RectF(sbX, ty, sbX + dp(3), ty + th), dp(1.5f), dp(1.5f), paint);
         }
         if (!hideHints && !isPreview) {
             drawMonochromeGamepadHintBar(canvas, panelR, botEdge - dp(14),
@@ -2661,11 +2722,11 @@ public class LauncherView extends View {
             Bitmap bmp = (!it.pkg.isEmpty() && iconCache != null) ? iconCache.get(it.pkg) : null;
             if (bmp == null && !it.pkg.isEmpty()) listener.onRequestIcon(it.pkg);
             if (bmp != null && !bmp.isRecycled()) {
-                paint.setColor(0xFFFFFFFF);
-                paint.setAlpha(255);
+                iconPaint.setAlpha(255);
+                iconPaint.setFilterBitmap(!lowEndMode);
                 srcRect.set(0, 0, bmp.getWidth(), bmp.getHeight());
                 tmpRect.set(iconL, iconT, iconL + iconSz, iconT + iconSz);
-                canvas.drawBitmap(bmp, srcRect, tmpRect, paint);
+                canvas.drawBitmap(bmp, srcRect, tmpRect, iconPaint);
             } else {
                 paint.setColor(0xFF1A2438);
                 tmpRect.set(iconL, iconT, iconL + iconSz, iconT + iconSz);
@@ -3115,6 +3176,9 @@ public class LauncherView extends View {
                     } else if (activeTab == 2) {
                         scrollY = Math.max(0f, Math.min(maxScrollY, scrollY - dy));
                         invalidate();
+                    } else if (activeTab == 3 && maxSettingsScrollY > 0f) {
+                        settingsScrollY = Math.max(0f, Math.min(maxSettingsScrollY, settingsScrollY - dy));
+                        invalidate();
                     }
                     lastTouchX = x; lastTouchY = y;
                 }
@@ -3198,6 +3262,12 @@ public class LauncherView extends View {
                         int vy = (int) velocityTracker.getYVelocity();
                         if (Math.abs(vy) > minFlingVel) {
                             scroller.fling(0, (int) scrollY, 0, -vy, 0, 0, 0, (int) maxScrollY);
+                            kickAnimation();
+                        }
+                    } else if (activeTab == 3 && maxSettingsScrollY > 0f) {
+                        int vy = (int) velocityTracker.getYVelocity();
+                        if (Math.abs(vy) > minFlingVel) {
+                            scroller.fling(0, (int) settingsScrollY, 0, -vy, 0, 0, 0, (int) maxSettingsScrollY);
                             kickAnimation();
                         }
                     }
@@ -3428,9 +3498,10 @@ public class LauncherView extends View {
 
         if (activeTab == 3) {
             for (int i = 0; i < settingCatRects.size(); i++)
-                if (settingCatRects.get(i).contains(x, y)) { settingCategory = i; invalidate(); return; }
+                if (settingCatRects.get(i).contains(x, y)) { settingCategory = i; settingsScrollY = 0f; invalidate(); return; }
             if (defaultHomeBtnRect.contains(x, y)) { listener.onSettingAction("set:default_home"); return; }
             if (sysSettingBtnRect.contains(x, y)) { listener.onSettingAction("set:all_settings"); return; }
+            if (!settingsPanelRect.contains(x, y)) return;
             for (int i = 0; i < themeDotRects.size(); i++)
                 if (themeDotRects.get(i).contains(x, y)) { listener.onThemeDotClick(i); return; }
             for (int i = 0; i < wpModeRects.size(); i++)
