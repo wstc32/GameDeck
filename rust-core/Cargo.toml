@@ -1,0 +1,18 @@
+[package]
+name = "pure-launcher-core"
+version = "2.0.0"
+edition = "2021"
+
+[lib]
+name = "pure_launcher"
+crate-type = ["cdylib"]
+
+# 彻底零第三方 crate 依赖！砍掉 serde / serde_json / jni 全部 37 个包
+[dependencies]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

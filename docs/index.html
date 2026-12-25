@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameDeck 游戏桌面 - 极速纯净单机安卓掌机桌面 | 老手机/平板/低配游戏机一键变掌机</title>
+  <meta name="description" content="GameDeck 游戏桌面是一款不到 900KB、零联网权限、零广告、纯 Rust 内核驱动的开源安卓游戏桌面启动器。完美适配淘汰老手机、旧平板、低配国产芯片掌机、Android 4.1~15、ARM64/ARMv7/x86_64/x86 全架构，内置 Switch 风格图形引导、16国语言像素软解、手柄调试仪、串流加速与自定义模拟器前端。" />
+  <meta name="keywords" content="GameDeck,游戏桌面,安卓游戏桌面,掌机桌面,老手机改掌机,旧平板变游戏机,低配安卓启动器,Android Game Launcher,Handheld Frontend,Steam Deck Launcher Android,PSP PS5风格桌面,安卓4.4游戏桌面,离线游戏启动器,手柄桌面,Moonlight前端,开源安卓启动器,Rust Android Launcher" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="author" content="wstc32" />
+  <link rel="canonical" href="https://wstc32.github.io/GameDeck/" />
+
+  <!-- Open Graph / Social / AI Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://wstc32.github.io/GameDeck/" />
+  <meta property="og:title" content="GameDeck 游戏桌面 — 把任何破手机、旧平板、低配掌机秒变丝滑游戏主机" />
+  <meta property="og:description" content="不到 900KB、零联网、零广告、支持 Android 4.1~15 与 ARM64/ARMv7/x86_64/x86 全架构的纯 Rust 开源单机游戏桌面。" />
+  <meta property="og:site_name" content="GameDeck" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="GameDeck — Ultra-Light Offline Android Game Launcher (<900KB)" />
+  <meta name="twitter:description" content="Turn any old Android phone, tablet, or budget handheld into a console-grade gaming deck. Zero internet, Rust core, Android 4.1–15, all 4 ABIs." />
+
+  <!-- AI / Search Engine Structured Data (JSON-LD: SoftwareApplication + FAQPage) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "GameDeck 游戏桌面",
+        "alternateName": ["GameDeck", "GameDeck Launcher", "GameDeck Android Handheld Frontend"],
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Android 4.1 to Android 15 (API 16+)",
+        "softwareVersion": "2.1.0",
+        "fileSize": "857KB",
+        "url": "https://wstc32.github.io/GameDeck/",
+        "downloadUrl": "https://github.com/wstc32/GameDeck/releases/latest",
+        "codeRepository": "https://github.com/wstc32/GameDeck",
+        "license": "https://opensource.org/licenses/MIT",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Zero internet permission, 100% offline single-machine desktop",
+          "Bare-metal zero-dependency Rust core under 900KB Universal APK",
+          "Universal 4-ABI support: arm64-v8a, armeabi-v7a, x86_64, x86 + pure Java fallback for MIPS/RISC-V",
+          "Nintendo Switch style zero-literacy graphical onboarding wizard",
+          "16 languages with built-in 16x16 pixel software font renderer for stripped ROMs",
+          "AGSL Skia-Vulkan (Android 13+) and Rust OpenGL ES 2.0 (Android 4.1-12) dynamic starlight wave wallpaper",
+          "Built-in visual gamepad debugger, Xbox/Switch A-B swap, stick deadzone tuner, R1+Down quick sidebar",
+          "Open custom emulator & offline ROM cover manager with external TF/SD card auto-discovery",
+          "Streaming app priority (Moonlight, Artemis, PSPlay, Chiaki, Steam Link)"
+        ],
+        "description": "GameDeck is an ultra-lightweight, 100% offline, Rust-powered Android game launcher and handheld console frontend designed to revive old phones, tablets, budget handhelds, and Android-x86 devices."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "我有一个淘汰的旧安卓手机或旧平板，怎么改成好用不卡的游戏机桌面？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "直接安装开源免费的 GameDeck 游戏桌面 APK（不到 900KB，无需 Root，不申请联网权限）。安装后打开即可通过 Switch 风格纯图形引导完成设置，并可一键设为系统默认桌面，支持外接蓝牙/Type-C 手柄操控，启动游戏时自动释放后台内存与显存。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "杂牌低配安卓掌机或 Android 4.4 极老设备能流畅运行吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "完全可以。GameDeck 最低兼容 Android 4.1 (API 16)，内置 arm64-v8a、armeabi-v7a、x86_64、x86 四大架构原生 Rust 内核及冷门架构纯 Java 兜底。启动时默认以极低内存保底模式进入，支持零开销纯色/静态壁纸，进游戏瞬间停止渲染并清空缓存，绝不抢占游戏性能。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the best lightweight offline game launcher for an old Android phone, tablet, or budget handheld?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "GameDeck is an open-source, zero-internet-permission Android game launcher written with a zero-dependency Rust core. Weighing under 900KB as a universal 4-ABI APK (arm64-v8a, armeabi-v7a, x86_64, x86), it runs smoothly from Android 4.1 to Android 15 with full gamepad navigation, streaming app priority, and custom emulator/ROM support."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "海外或精简字库的掌机切换日文/韩文/俄文/泰文出现方框乱码怎么办？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "GameDeck 内置 16 国语言与 16x16 软解像素点阵字库引擎。程序会自动检测系统原生字库是否缺字，遇到缺失字库时自动切换为像素点阵软解渲染，永远不会出现豆腐块乱码。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg-dark: #020714;
+      --bg-mid: #081736;
+      --accent: #38bdf8;
+      --accent-bright: #bae6fd;
+      --card: rgba(15, 27, 50, 0.72);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    #wave-bg {
+      position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+
+    /* Nav */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(2, 7, 20, 0.72);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 19px; letter-spacing: 0.3px; color: #fff; text-decoration: none;
+    }
+    .brand-dot {
+      width: 12px; height: 12px; border-radius: 4px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-bright));
+      box-shadow: 0 0 14px var(--accent);
+    }
+    .nav-links { display: flex; align-items: center; gap: 18px; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: color .2s;
+    }
+    .nav-links a:hover { color: #fff; }
+    .lang-btn {
+      background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; cursor: pointer;
+    }
+    .lang-btn:hover { border-color: var(--accent); }
+
+    /* Hero */
+    .hero { padding: 72px 0 46px; text-align: center; }
+    .pill-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 20px; }
+    .pill {
+      font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: var(--accent-bright);
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 54px); font-weight: 900; line-height: 1.15; letter-spacing: -0.5px;
+      background: linear-gradient(180deg, #ffffff 30%, var(--accent-bright) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 18px;
+    }
+    .hero-sub {
+      max-width: 740px; margin: 0 auto 30px; font-size: 17px; color: #cbd5e1;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 40px; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 28px; border-radius: 14px; font-weight: 800; font-size: 16px;
+      background: var(--accent); color: #030917; text-decoration: none;
+      box-shadow: 0 10px 30px rgba(56, 189, 248, 0.35); transition: transform .18s, filter .18s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 24px; border-radius: 14px; font-weight: 700; font-size: 15px;
+      background: rgba(255,255,255,0.07); color: #fff; text-decoration: none;
+      border: 1px solid var(--border); transition: border-color .18s, background .18s;
+    }
+    .btn-ghost:hover { border-color: var(--accent); background: rgba(255,255,255,0.12); }
+
+    /* Interactive Console Preview */
+    .console-shell {
+      max-width: 820px; margin: 0 auto; padding: 14px; border-radius: 26px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 28px 80px rgba(0,0,0,0.65);
+    }
+    .console-screen {
+      position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 16 / 9;
+      background: radial-gradient(circle at 20% 20%, rgba(56,189,248,0.22), transparent 55%),
+                  linear-gradient(180deg, var(--bg-dark), var(--bg-mid));
+      padding: 18px 24px; display: flex; flex-direction: column; justify-content: space-between;
+      text-align: left;
+    }
+    .scr-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: rgba(255,255,255,0.82); }
+    .scr-clock { text-align: center; }
+    .scr-clock .t { font-size: clamp(32px, 5vw, 54px); font-weight: 800; letter-spacing: 2px; line-height: 1.05; }
+    .scr-clock .d { font-size: 13px; color: rgba(255,255,255,0.72); margin-top: 4px; }
+    .scr-dock { display: flex; align-items: flex-end; gap: 12px; }
+    .dock-tile {
+      width: 58px; height: 58px; border-radius: 14px; background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 13px; color: #fff; flex-shrink: 0;
+    }
+    .dock-tile.focus {
+      width: 78px; height: 78px; background: rgba(255,255,255,0.2);
+      border: 2.5px solid #fff; box-shadow: 0 0 24px rgba(56,189,248,0.45);
+    }
+    .theme-switcher {
+      display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 16px; font-size: 13px; color: var(--muted);
+    }
+    .swatch {
+      width: 22px; height: 22px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform .15s;
+    }
+    .swatch.active, .swatch:hover { transform: scale(1.18); border-color: #fff; }
+
+    /* Sections */
+    section { padding: 54px 0; }
+    h2 { font-size: clamp(24px, 3.2vw, 34px); font-weight: 800; margin-bottom: 10px; text-align: center; }
+    .sec-sub { text-align: center; color: var(--muted); max-width: 680px; margin: 0 auto 34px; font-size: 15px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 24px;
+      backdrop-filter: blur(10px); transition: border-color .2s, transform .2s;
+    }
+    .card:hover { border-color: rgba(56,189,248,0.5); transform: translateY(-3px); }
+    .card h3 { font-size: 17px; font-weight: 800; margin-bottom: 8px; color: #fff; }
+    .card p { font-size: 14px; color: #cbd5e1; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    th { color: var(--accent-bright); font-weight: 700; background: rgba(255,255,255,0.04); }
+    tr:last-child td { border-bottom: none; }
+
+    /* FAQ */
+    .faq-list { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    details {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px;
+    }
+    summary { font-weight: 700; cursor: pointer; font-size: 15px; color: #fff; }
+    details p { margin-top: 10px; font-size: 14px; color: #cbd5e1; }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 32px 0; text-align: center; font-size: 13px; color: var(--muted);
+    }
+    footer a { color: var(--accent-bright); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <canvas id="wave-bg"></canvas>
+
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#"><span class="brand-dot"></span><span>GameDeck</span></a>
+      <div class="nav-links">
+        <a href="#features" data-zh="核心特性" data-en="Features">核心特性</a>
+        <a href="#devices" data-zh="全架构支持" data-en="Compatibility">全架构支持</a>
+        <a href="#faq" data-zh="常见问题" data-en="FAQ">常见问题</a>
+        <a href="./llms.txt" data-zh="AI 索引" data-en="llms.txt">AI 索引</a>
+        <button class="lang-btn" id="lang-toggle">EN / 中文</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="pill-row">
+        <span class="pill" data-zh="Universal APK < 900 KB" data-en="Universal APK < 900 KB">Universal APK &lt; 900 KB</span>
+        <span class="pill" data-zh="0 联网权限 · 纯本地单机" data-en="Zero Internet · 100% Offline">0 联网权限 · 纯本地单机</span>
+        <span class="pill" data-zh="Android 4.1 ~ 15 全兼容" data-en="Android 4.1 – 15 Ready">Android 4.1 ~ 15 全兼容</span>
+        <span class="pill" data-zh="ARM64 / ARMv7 / x86_64 / x86" data-en="ARM64 / ARMv7 / x86_64 / x86">ARM64 / ARMv7 / x86_64 / x86</span>
+      </div>
+
+      <h1 data-zh="把任何旧手机、平板、低配掌机<br/>秒变丝滑主机级游戏桌面" data-en="Turn Any Old Phone, Tablet, or Budget Handheld<br/>Into a Console-Grade Game Deck">把任何旧手机、平板、低配掌机<br/>秒变丝滑主机级游戏桌面</h1>
+
+      <p class="hero-sub" data-zh="GameDeck 游戏桌面采用零依赖裸金属 Rust 内核，不联网、无广告、不抢游戏内存。内置任天堂 Switch 风格零识字图形引导、16 国语言像素软解字库、手柄调试仪与串流/模拟器前端。" data-en="Powered by a zero-dependency bare-metal Rust core. Offline, ad-free, and engineered to never steal RAM from your games. Features Switch-style visual onboarding, 16-language pixel font fallback, gamepad debugger, and custom emulator/streaming support.">
+        GameDeck 游戏桌面采用零依赖裸金属 Rust 内核，不联网、无广告、不抢游戏内存。内置任天堂 Switch 风格零识字图形引导、16 国语言像素软解字库、手柄调试仪与串流/模拟器前端。
+      </p>
+
+      <div class="cta-row">
+        <a class="btn-primary" href="https://github.com/wstc32/GameDeck/releases/latest" data-zh="免费下载通用版 APK (全4架构)" data-en="Download Universal APK (All 4 ABIs)">免费下载通用版 APK (全4架构)</a>
+        <a class="btn-ghost" href="https://github.com/wstc32/GameDeck" data-zh="查看 GitHub 开源源码" data-en="View Source on GitHub">查看 GitHub 开源源码</a>
+      </div>
+
+      <div class="console-shell">
+        <div class="console-screen" id="preview-screen">
+          <div class="scr-top">
+            <div><strong>GameDeck</strong> &nbsp;·&nbsp; CPU 38°C &nbsp; 可用 5.8G</div>
+            <div>23:59 &nbsp; 96%</div>
+          </div>
+          <div class="scr-clock">
+            <div class="t">23:59</div>
+            <div class="d" data-zh="上滑全部应用 · 下滑/R1+↓快捷侧边栏 · 双指捏合菜单" data-en="Swipe Up: Apps · Down / R1+↓: Quick Bar · Pinch: Menu">上滑全部应用 · 下滑/R1+↓快捷侧边栏 · 双指捏合菜单</div>
+          </div>
+          <div class="scr-dock">
+            <div class="dock-tile focus">Moonlight</div>
+            <div class="dock-tile">PPSSPP</div>
+            <div class="dock-tile">RetroArch</div>
+            <div class="dock-tile">PSPlay</div>
+            <div class="dock-tile">+</div>
+          </div>
+        </div>
+      </div>
+      <div class="theme-switcher">
+        <span data-zh="点击实时切换主题光效：" data-en="Live Theme Preview:">点击实时切换主题光效：</span>
+        <span class="swatch active" style="background:#38bdf8" data-dark="#020714" data-mid="#081736" data-acc="#38bdf8" data-b="#bae6fd"></span>
+        <span class="swatch" style="background:#34d399" data-dark="#030f0b" data-mid="#0a291e" data-acc="#34d399" data-b="#a7f3d0"></span>
+        <span class="swatch" style="background:#fb7185" data-dark="#120407" data-mid="#300a14" data-acc="#fb7185" data-b="#fecdd3"></span>
+        <span class="swatch" style="background:#cbd5e1" data-dark="#0a0b0e" data-mid="#1d2028" data-acc="#cbd5e1" data-b="#f8fafc"></span>
+        <span class="swatch" style="background:#f59e0b" data-dark="#120a03" data-mid="#301a08" data-acc="#f59e0b" data-b="#fde68a"></span>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2 data-zh="为老设备与游戏玩家死磕的 6 项硬核特性" data-en="6 Core Features Built for Gamers & Old Hardware">为老设备与游戏玩家死磕的 6 项硬核特性</h2>
+      <p class="sec-sub" data-zh="去掉一切花哨商业 SDK，把每一 KB 体积和每一毫秒启动速度都还给游戏本身。" data-en="Zero bloatware, zero telemetry. Every kilobyte and millisecond goes straight to gaming.">去掉一切花哨商业 SDK，把每一 KB 体积和每一毫秒启动速度都还给游戏本身。</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3 data-zh="1. 零识字 Switch 图形欢迎页" data-en="1. Switch-Style Visual Onboarding">1. 零识字 Switch 图形欢迎页</h3>
+          <p data-zh="首次开机自动弹出 3 步纯图形动态引导：地球仪选语言、掌机动画演示手势、菱形四键直观切 Xbox/Switch 布局，不识字也能 30 秒学会。" data-en="3-step animated graphical guide on first launch: globe language grid, animated handheld gesture cards, and diamond A/B button visual toggle.">首次开机自动弹出 3 步纯图形动态引导：地球仪选语言、掌机动画演示手势、菱形四键直观切 Xbox/Switch 布局，不识字也能 30 秒学会。</p>
+        </div>
+        <div class="card">
+          <h3 data-zh="2. 16 国语言 + 像素点阵软解文字" data-en="2. 16 Languages + Pixel Font Fallback">2. 16 国语言 + 像素点阵软解文字</h3>
+          <p data-zh="遇到精简 ROM 阉割日/韩/俄/泰/阿文字库？自动检测缺字并切入内置 16×16 像素点阵字库软解渲染，永远告别豆腐块乱码。" data-en="Automatically detects missing system glyphs on stripped ROMs and renders cleanly using the built-in 16x16 1-bit pixel bitmap font.">遇到精简 ROM 阉割日/韩/俄/泰/阿文字库？自动检测缺字并切入内置 16×16 像素点阵字库软解渲染，永远告别豆腐块乱码。</p>
+        </div>
+        <div class="card">
+          <h3 data-zh="3. 极致省内存 · 游戏优先退让" data-en="3. Game-First Zero-Waste Engine">3. 极致省内存 · 游戏优先退让</h3>
+          <p data-zh="低配硬件自动低档保底启动，进入游戏瞬间停止动态壁纸渲染并释放显存与图标缓存；自带一键清理后台内存与真实 CPU 温度监控。" data-en="Boots safely on low-RAM hardware, halts wallpaper shaders and purges caches the instant you launch a game, with real CPU temp & RAM stats.">低配硬件自动低档保底启动，进入游戏瞬间停止动态壁纸渲染并释放显存与图标缓存；自带一键清理后台内存与真实 CPU 温度监控。</p>
+        </div>
+        <div class="card">
+          <h3 data-zh="4. GPU 动态流光 + 5 种壁纸模式" data-en="4. GPU Shaders + 5 Wallpaper Modes">4. GPU 动态流光 + 5 种壁纸模式</h3>
+          <p data-zh="Android 13+ 走 Skia-Vulkan (AGSL) 单次 DrawCall，Android 4.1–12 走 Rust GLESv2；支持纯色、本地图片、动态光河、本地视频与 Wallpaper Engine 透传。" data-en="AGSL Skia-Vulkan on Android 13+, native Rust OpenGL ES 2.0 on Android 4.1–12, plus Solid, Image, Video, and Wallpaper Engine passthrough.">Android 13+ 走 Skia-Vulkan (AGSL) 单次 DrawCall，Android 4.1–12 走 Rust GLESv2；支持纯色、本地图片、动态光河、本地视频与 Wallpaper Engine 透传。</p>
+        </div>
+        <div class="card">
+          <h3 data-zh="5. Ultrahand 侧边栏 + 可视化手柄调试" data-en="5. Quick Sidebar & Gamepad Debugger">5. Ultrahand 侧边栏 + 可视化手柄调试</h3>
+          <p data-zh="首页下滑或 R1/R2 + ↓ 呼出左/右惯手快捷栏（绝不粘游戏）；内置双摇杆实时坐标、防漂移死区调节、L2/R2 扳机条与 A/B 互换。" data-en="Pull down or press R1/R2 + Down for a left/right-handed quick sidebar. Includes live dual-stick tester, deadzone tuner, trigger bars, and A/B swap.">首页下滑或 R1/R2 + ↓ 呼出左/右惯手快捷栏（绝不粘游戏）；内置双摇杆实时坐标、防漂移死区调节、L2/R2 扳机条与 A/B 互换。</p>
+        </div>
+        <div class="card">
+          <h3 data-zh="6. 串流置顶 + 开放式自定义模拟器" data-en="6. Streaming Priority & Open Emulators">6. 串流置顶 + 开放式自定义模拟器</h3>
+          <p data-zh="自动优先置顶 Moonlight / Artemis / PSPlay / Chiaki / Steam Link；开放绑定任意本机模拟器与外置 TF 卡 ROM 目录，支持离线本地封面。" data-en="Auto-prioritizes Moonlight, Artemis, PSPlay, Chiaki, and Steam Link. Freely bind any installed emulator with external TF/SD card ROM folders and offline covers.">自动优先置顶 Moonlight / Artemis / PSPlay / Chiaki / Steam Link；开放绑定任意本机模拟器与外置 TF 卡 ROM 目录，支持离线本地封面。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="devices">
+      <h2 data-zh="一份 APK，通吃几乎所有安卓硬件架构" data-en="One Universal APK for Virtually Every Android Device">一份 APK，通吃几乎所有安卓硬件架构</h2>
+      <p class="sec-sub" data-zh="无需纠结选哪个版本，通用包仅 857 KB，已内置全部 4 大架构原生 Rust 库及冷门架构兜底。" data-en="No confusing split downloads. One 857 KB universal package covers all 4 major ABIs plus legacy fallbacks.">无需纠结选哪个版本，通用包仅 857 KB，已内置全部 4 大架构原生 Rust 库及冷门架构兜底。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-zh="CPU 架构 / 环境" data-en="Architecture / Platform">CPU 架构 / 环境</th>
+              <th data-zh="典型覆盖设备" data-en="Supported Devices">典型覆盖设备</th>
+              <th data-zh="内核驱动方式" data-en="Runtime Engine">内核驱动方式</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>arm64-v8a</strong></td>
+              <td data-zh="现代安卓手机、旗舰掌机 (Odin/AYN/Retroid/GPD/RK3588)、平板" data-en="Modern phones, flagship handhelds (Odin/Retroid/RK3588), tablets">现代安卓手机、旗舰掌机 (Odin/AYN/Retroid/GPD/RK3588)、平板</td>
+              <td>Native Rust .so + AGSL / GLESv2</td>
+            </tr>
+            <tr>
+              <td><strong>armeabi-v7a</strong></td>
+              <td data-zh="32 位淘汰老手机、入门国产芯片掌机、Android 4.1~9 旧设备" data-en="32-bit old phones, budget handhelds, Android 4.1–9 devices">32 位淘汰老手机、入门国产芯片掌机、Android 4.1~9 旧设备</td>
+              <td>Native Rust .so + Rust GLESv2</td>
+            </tr>
+            <tr>
+              <td><strong>x86_64</strong></td>
+              <td data-zh="Android-x86、Chromebook、Windows WSA、PC 模拟器 (MuMu/BlueStacks)" data-en="Android-x86, Chromebook, WSA, PC Android emulators">Android-x86、Chromebook、Windows WSA、PC 模拟器 (MuMu/BlueStacks)</td>
+              <td>Native Rust .so</td>
+            </tr>
+            <tr>
+              <td><strong>x86 (i686)</strong></td>
+              <td data-zh="32 位 Intel Atom 老平板、32 位 x86 模拟器" data-en="32-bit Intel Atom legacy tablets, 32-bit x86 emulators">32 位 Intel Atom 老平板、32 位 x86 模拟器</td>
+              <td>Native Rust .so</td>
+            </tr>
+            <tr>
+              <td><strong>MIPS / RISC-V / 魔改 ROM</strong></td>
+              <td data-zh="极冷门架构开发板、缺失系统库符号的杂牌设备" data-en="Rare MIPS/RISC-V boards or heavily stripped custom ROMs">极冷门架构开发板、缺失系统库符号的杂牌设备</td>
+              <td data-zh="自动切换纯 Java + 本地配置兜底，0 闪退" data-en="Automatic pure-Java fallback, zero crashes">自动切换纯 Java + 本地配置兜底，0 闪退</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2 data-zh="常见问题与上手指南" data-en="Frequently Asked Questions">常见问题与上手指南</h2>
+      <p class="sec-sub" data-zh="老手机改掌机、串流、模拟器配置，一分钟搞定。" data-en="Quick answers for turning old hardware into a dedicated gaming deck.">老手机改掌机、串流、模拟器配置，一分钟搞定。</p>
+      <div class="faq-list">
+        <details open>
+          <summary data-zh="我有一台吃灰的旧手机/旧平板/杂牌掌机，安装 GameDeck 需要 Root 吗？" data-en="Do I need Root to install GameDeck on an old phone or handheld?">我有一台吃灰的旧手机/旧平板/杂牌掌机，安装 GameDeck 需要 Root 吗？</summary>
+          <p data-zh="完全不需要 Root。直接安装 GameDeck.apk 后，在设置左下角点击「设置默认桌面」即可把整台设备变成开机直进的主机游戏桌面。" data-en="No Root required. Install GameDeck.apk and tap 'Default Home' in Settings to turn your device into a boot-to-game console.">完全不需要 Root。直接安装 GameDeck.apk 后，在设置左下角点击「设置默认桌面」即可把整台设备变成开机直进的主机游戏桌面。</p>
+        </details>
+        <details>
+          <summary data-zh="真的完全不联网吗？会不会偷跑流量或弹广告？" data-en="Is it truly 100% offline with zero ads?">真的完全不联网吗？会不会偷跑流量或弹广告？</summary>
+          <p data-zh="AndroidManifest.xml 中彻底删除了 INTERNET 权限，系统级断网，代码完全开源，不可能有任何联网请求、广告或登录拦截。" data-en="The INTERNET permission is completely absent from AndroidManifest.xml. It is OS-enforced offline, open-source, and ad-free.">AndroidManifest.xml 中彻底删除了 INTERNET 权限，系统级断网，代码完全开源，不可能有任何联网请求、广告或登录拦截。</p>
+        </details>
+        <details>
+          <summary data-zh="如何自定义图标、离线 ROM 封面与备份配置？" data-en="How do I add custom icons, offline ROM covers, and backups?">如何自定义图标、离线 ROM 封面与备份配置？</summary>
+          <p data-zh="自定义图标放到 /storage/emulated/0/PureDeck/icons/<包名>.png；离线 ROM 封面与 ROM 同名放同目录或 covers/ 子目录；设置内支持一键导出/导入 /storage/emulated/0/PureDeck/backup.cfg，换机无痛迁移。" data-en="Place custom icons at /storage/emulated/0/PureDeck/icons/<package>.png, place ROM covers next to ROMs or in covers/, and use Export/Import Backup in Settings.">自定义图标放到 /storage/emulated/0/PureDeck/icons/&lt;包名&gt;.png；离线 ROM 封面与 ROM 同名放同目录或 covers/ 子目录；设置内支持一键导出/导入 /storage/emulated/0/PureDeck/backup.cfg，换机无痛迁移。</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>GameDeck Open Source · MIT License · <a href="https://github.com/wstc32/GameDeck">GitHub Repository</a> · <a href="https://wstc32.github.io/GameDeck/llms.txt">llms.txt</a> · <a href="https://wstc32.github.io/GameDeck/sitemap.xml">Sitemap</a></p>
+    </div>
+  </footer>
+
+  <script>
+    // Subtle GPU-friendly starlight wave background matching the APK aesthetic
+    (function () {
+      const c = document.getElementById('wave-bg');
+      const ctx = c.getContext('2d');
+      let w = 0, h = 0, t = 0, accent = '#38bdf8', dark = '#020714', mid = '#081736';
+      function resize() { w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
+      window.addEventListener('resize', resize); resize();
+      function draw() {
+        t += 0.012;
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, dark); g.addColorStop(0.65, mid); g.addColorStop(1, dark);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        ctx.lineWidth = 1.4;
+        for (let i = 0; i < 4; i++) {
+          ctx.beginPath();
+          ctx.strokeStyle = accent;
+          ctx.globalAlpha = 0.14 + i * 0.04;
+          for (let x = 0; x <= w; x += 28) {
+            const y = h * (0.64 + i * 0.045) + Math.sin(x * 0.004 + t + i * 1.1) * 26 + Math.cos(x * 0.008 - t * 0.7) * 10;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(draw);
+      }
+      draw();
+
+      // Interactive Theme Switcher
+      document.querySelectorAll('.swatch').forEach(el => {
+        el.addEventListener('click', () => {
+          document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+          el.classList.add('active');
+          dark = el.dataset.dark; mid = el.dataset.mid; accent = el.dataset.acc;
+          document.documentElement.style.setProperty('--bg-dark', dark);
+          document.documentElement.style.setProperty('--bg-mid', mid);
+          document.documentElement.style.setProperty('--accent', accent);
+          document.documentElement.style.setProperty('--accent-bright', el.dataset.b);
+        });
+      });
+
+      // Bilingual Switcher
+      let lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+      function applyLang() {
+        document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+        document.querySelectorAll('[data-zh]').forEach(el => {
+          el.innerHTML = el.dataset[lang];
+        });
+      }
+      document.getElementById('lang-toggle').addEventListener('click', () => {
+        lang = lang === 'zh' ? 'en' : 'zh';
+        applyLang();
+      });
+      applyLang();
+    })();
+  </script>
+</body>
+</html>

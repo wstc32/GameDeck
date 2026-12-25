@@ -1,0 +1,24 @@
+# Build artifacts
+build/
+rust-core/target/
+*.apk
+*.idsig
+!dist/GameDeck.apk
+dist/icon_preview.png
+dist/unified_samples/
+
+# Local machine NDK linker config (CI uses env vars)
+rust-core/.cargo/config.toml
+
+# Signing keys (NEVER commit private release keystores)
+*.jks
+*.keystore
+
+# Local IDE / OS files
+.DS_Store
+Thumbs.db
+*.iml
+.idea/
+.vscode/
+__pycache__/
+*.pyc
