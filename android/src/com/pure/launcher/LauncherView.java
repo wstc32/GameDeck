@@ -145,8 +145,9 @@ public class LauncherView extends View {
     private String searchQuery = "";
     private int gridColumns = 4;
 
-    // 异形屏/折角屏四边安全留白 (px)
+    // 异形屏/折角屏四边安全留白 (px) + 大平板/电视/矮屏全局自适配缩放系数
     private float safeTopPx = 0f, safeBottomPx = 0f, safeLeftPx = 0f, safeRightPx = 0f;
+    private float uiScale = 1.0f;
 
     // 丝滑过渡动效状态 (VSync 120Hz 锁帧 + 瀑布流错峰入场)
     private boolean menuOpen = false;
@@ -913,10 +914,20 @@ public class LauncherView extends View {
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        if (safeTopPx == 0f) updateSafeInsets(null);
-        // 根据屏幕真实宽 dp 与 PPI 自动适配列数 (彻底告别手动 4:3 / 16:9)
-        float widthDp = w / Math.max(0.5f, getResources().getDisplayMetrics().density);
-        int cols = widthDp < 540f ? 3 : (widthDp < 860f ? 4 : 5);
+        // 大平板 / 折叠屏 / 电视大屏 / 极矮老屏全局自适应缩放 (告别大平板密密麻麻小字与矮屏裁切)
+        float density = Math.max(0.5f, getResources().getDisplayMetrics().density);
+        float shortDp = Math.min(w, h) / density;
+        if (shortDp < 365f) {
+            uiScale = Math.max(0.78f, shortDp / 380f);
+        } else if (shortDp > 440f) {
+            uiScale = Math.min(2.15f, 1.0f + (shortDp - 420f) / 500f);
+        } else {
+            uiScale = 1.0f;
+        }
+        updateSafeInsets(null);
+        // 按缩放后的有效宽 dp 适配列数，大平板保持 4~5 列大号舒展磁贴
+        float effWidthDp = (w / density) / uiScale;
+        int cols = effWidthDp < 540f ? 3 : (effWidthDp < 860f ? 4 : 5);
         if (cols != gridColumns) {
             gridColumns = cols;
             listener.onColumnsAdapted(cols);
@@ -1029,7 +1040,26 @@ public class LauncherView extends View {
     }
 
     private float dp(float v) {
-        return v * getResources().getDisplayMetrics().density;
+        return v * getResources().getDisplayMetrics().density * uiScale;
+    }
+
+    /** 支持 Android-x86 / 电视盒子 / 平板外接鼠标滚轮丝滑滚动 */
+    public void handleMouseWheelScroll(float vscroll) {
+        float delta = -vscroll * dp(54);
+        if (langPickerOpen || (welcomeOpen && welcomeStep == 1)) {
+            langScrollY = Math.max(0f, Math.min(maxLangScrollY, langScrollY + delta));
+            invalidate();
+        } else if (pickerOpen) {
+            pickerScrollY = Math.max(0f, Math.min(maxPickerScrollY, pickerScrollY + delta));
+            invalidate();
+        } else if (activeTab == 0 && !welcomeOpen && !menuOpen && !sidebarOpen) {
+            homeScrollX = Math.max(0f, Math.min(maxHomeScrollX, homeScrollX + delta));
+            targetHomeScrollX = homeScrollX;
+            invalidate();
+        } else if ((activeTab == 1 || activeTab == 2) && !welcomeOpen && !menuOpen && !sidebarOpen) {
+            scrollY = Math.max(0f, Math.min(maxScrollY, scrollY + delta));
+            invalidate();
+        }
     }
 
     private void ensureFocusVisible() {

@@ -89,6 +89,7 @@ public class MainActivity extends Activity implements LauncherView.Listener {
     private boolean r1Held = false;
     private boolean r2Held = false;
     private boolean r2AxisHeld = false;
+    private long lastModifierKeyMs = 0L;
     private volatile boolean safeBootMode = false;
     private long lastTouchInputMs = 0L;
 
@@ -158,7 +159,11 @@ public class MainActivity extends Activity implements LauncherView.Listener {
                     filter.addAction(Intent.ACTION_PACKAGE_REMOVED);
                     filter.addAction(Intent.ACTION_PACKAGE_CHANGED);
                     filter.addDataScheme("package");
-                    registerReceiver(pkgReceiver, filter);
+                    if (Build.VERSION.SDK_INT >= 33) {
+                        registerReceiver(pkgReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+                    } else {
+                        registerReceiver(pkgReceiver, filter);
+                    }
                     receiverRegistered = true;
                 }
             }, 250L);
@@ -273,6 +278,8 @@ public class MainActivity extends Activity implements LauncherView.Listener {
 
     private void applyOrientationLock() {
         if (!rustReady) return;
+        // 平板分屏 / 自由小窗模式下不强锁方向，避免黑边闪烁
+        if (Build.VERSION.SDK_INT >= 24 && isInMultiWindowMode()) return;
         int[] hdr = RustCore.getHeader();
         int mode = hdr.length >= 14 ? hdr[13] : 0;
         int req = mode == 1 ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
@@ -345,9 +352,21 @@ public class MainActivity extends Activity implements LauncherView.Listener {
     }
 
     @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            // 锁屏解锁或关闭系统弹窗后自动恢复沉浸全屏，防止虚拟导航栏复活挡底栏
+            hideSystemUi();
+        } else {
+            // 失去焦点时立即复位修饰键，防止蓝牙断连或切屏导致 R1/L1 粘连
+            l1Held = false; r1Held = false; r2Held = false; r2AxisHeld = false;
+        }
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
-        r1Held = false; r2Held = false; r2AxisHeld = false;
+        l1Held = false; r1Held = false; r2Held = false; r2AxisHeld = false;
         if (launcherView != null) {
             launcherView.closeSidebar(); // 切入游戏瞬间收起侧边栏，绝不粘游戏
             launcherView.closeShortcutPicker();
@@ -527,6 +546,8 @@ public class MainActivity extends Activity implements LauncherView.Listener {
                         if (isForeground && launcherView != null) launcherView.notifyIconLoaded();
                     });
                 }
+            } catch (Throwable ignored) {
+                // 捕获 OOM 与坏 VectorDrawable 异常，绝不拖垮整个图标线程池
             } finally {
                 loadingIcons.remove(pkg);
             }
@@ -550,20 +571,31 @@ public class MainActivity extends Activity implements LauncherView.Listener {
             } catch (Exception ignored) {}
             return null;
         }
-        // 1. 若用户在 /storage/emulated/0/PureDeck/icons/ 放了自定义覆盖图标则优先加载
+        // 1. 若用户在 /storage/emulated/0/PureDeck/icons/ 放了自定义覆盖图标则优先加载 (自动降采样防 OOM)
         try {
             File ext = new File(Environment.getExternalStorageDirectory(), "PureDeck/icons/" + pkg + ".png");
             if (ext.isFile()) {
-                Bitmap b = BitmapFactory.decodeFile(ext.getAbsolutePath());
+                BitmapFactory.Options opts = new BitmapFactory.Options();
+                opts.inJustDecodeBounds = true;
+                BitmapFactory.decodeFile(ext.getAbsolutePath(), opts);
+                int sample = 1;
+                while ((opts.outWidth / sample) > iconPx * 2) sample *= 2;
+                opts.inJustDecodeBounds = false;
+                opts.inSampleSize = sample;
+                Bitmap b = BitmapFactory.decodeFile(ext.getAbsolutePath(), opts);
                 if (b != null) return b;
             }
-        } catch (Exception ignored) {}
+        } catch (Throwable ignored) {}
 
         // 2. 直接渲染纯净原版系统高清图标，零套壳开销
         ResolveInfo ri;
         synchronized (resolveMap) { ri = resolveMap.get(pkg); }
         if (ri == null) return null;
-        return drawableToBitmap(ri.loadIcon(getPackageManager()), iconPx);
+        try {
+            return drawableToBitmap(ri.loadIcon(getPackageManager()), iconPx);
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
     private static Bitmap drawableToBitmap(Drawable d, int size) {
@@ -737,6 +769,7 @@ public class MainActivity extends Activity implements LauncherView.Listener {
     }
 
     private void showAddCustomEmuDialog() {
+        ensureAllFilesPermissionIfNeeded();
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = (int) (18 * getResources().getDisplayMetrics().density);
@@ -824,9 +857,14 @@ public class MainActivity extends Activity implements LauncherView.Listener {
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (launcherView != null) launcherView.noteUserInteraction();
-        if (keyCode == KeyEvent.KEYCODE_BUTTON_L1) l1Held = true;
-        if (keyCode == KeyEvent.KEYCODE_BUTTON_R1) r1Held = true;
-        if (keyCode == KeyEvent.KEYCODE_BUTTON_R2) r2Held = true;
+        long keyNow = System.currentTimeMillis();
+        // 蓝牙手柄断连防粘连：修饰键按住超过 3.5 秒自动超时复位
+        if ((l1Held || r1Held || r2Held) && (keyNow - lastModifierKeyMs > 3500L)) {
+            l1Held = false; r1Held = false; r2Held = false;
+        }
+        if (keyCode == KeyEvent.KEYCODE_BUTTON_L1) { l1Held = true; lastModifierKeyMs = keyNow; }
+        if (keyCode == KeyEvent.KEYCODE_BUTTON_R1) { r1Held = true; lastModifierKeyMs = keyNow; }
+        if (keyCode == KeyEvent.KEYCODE_BUTTON_R2) { r2Held = true; lastModifierKeyMs = keyNow; }
         // 兼容外接键盘与红外遥控器按键归一化
         if (keyCode == KeyEvent.KEYCODE_ESCAPE) keyCode = KeyEvent.KEYCODE_BACK;
         else if (keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) keyCode = KeyEvent.KEYCODE_DPAD_CENTER;
@@ -880,6 +918,15 @@ public class MainActivity extends Activity implements LauncherView.Listener {
 
     @Override
     public boolean onGenericMotionEvent(MotionEvent event) {
+        // 支持 Android-x86 / 电视盒子 / 平板外接鼠标滚轮滚动列表
+        if ((event.getSource() & InputDevice.SOURCE_CLASS_POINTER) != 0
+                && event.getAction() == MotionEvent.ACTION_SCROLL && launcherView != null) {
+            float vs = event.getAxisValue(MotionEvent.AXIS_VSCROLL);
+            if (Math.abs(vs) > 0.01f) {
+                launcherView.handleMouseWheelScroll(vs);
+                return true;
+            }
+        }
         if ((event.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK
                 && event.getAction() == MotionEvent.ACTION_MOVE) {
             if (launcherView != null) launcherView.noteUserInteraction();
@@ -1326,6 +1373,25 @@ public class MainActivity extends Activity implements LauncherView.Listener {
                     return;
                 }
             }
+        }
+    }
+
+    private void ensureAllFilesPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= 30 && !Environment.isExternalStorageManager()) {
+            new AlertDialog.Builder(this)
+                    .setTitle("需要外置存储访问权限")
+                    .setMessage("Android 11+ 扫描本地/TF 卡 ROM 目录需要开启「所有文件访问权限」，是否现在前往开启？")
+                    .setPositiveButton("去开启", (d, w) -> {
+                        try {
+                            Intent it = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
+                            it.setData(Uri.parse("package:" + getPackageName()));
+                            startActivity(it);
+                        } catch (Throwable ex) {
+                            try { startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)); } catch (Throwable ignored) {}
+                        }
+                    })
+                    .setNegativeButton("暂不", null)
+                    .show();
         }
     }
 
