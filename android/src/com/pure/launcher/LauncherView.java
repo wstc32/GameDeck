@@ -1024,7 +1024,9 @@ public class LauncherView extends View {
                 start = end + 1;
             }
         }
-        ensureFocusVisible();
+        if (prevTab != activeTab || prevFocus != focusIndex) {
+            ensureFocusVisible();
+        }
         invalidate();
     }
 
@@ -1234,9 +1236,10 @@ public class LauncherView extends View {
             lastBgW = w; lastBgH = h; lastBgC1 = bgPrimary; lastBgC2 = bgSecondary; lastGlow = glowRgb;
         }
 
-        // 独立 wallPaint 绘制背景，彻底隔离前景状态，解决滑动时背景闪烁！
+        // 独立 wallPaint 绘制背景，彻底隔离前景状态并开启硬件抖动，杜绝色带与闪烁！
         wallPaint.reset();
         wallPaint.setAntiAlias(!lowEndMode);
+        wallPaint.setDither(true);
         wallPaint.setStyle(Paint.Style.FILL);
         wallPaint.setAlpha(255);
 
@@ -1259,8 +1262,8 @@ public class LauncherView extends View {
         canvas.drawRect(0, 0, w, h, wallPaint);
         wallPaint.setShader(null);
 
-        float t = dynamicWallpaper ? ((android.os.SystemClock.uptimeMillis() - animStartMs) * 0.00088f) : 1.4f;
-        int steps = lowEndMode ? 22 : 40;
+        float t = dynamicWallpaper ? (((android.os.SystemClock.uptimeMillis() - animStartMs) * 0.00088f) % 628.3185f) : 1.4f;
+        int steps = lowEndMode ? 28 : Math.min(96, Math.max(48, w / 28));
         float stepX = (float) w / steps;
 
         // 2. 柔光薄纱底层
@@ -1384,7 +1387,7 @@ public class LauncherView extends View {
             }
             if (!(gpuRuntimeShader instanceof android.graphics.RuntimeShader)) return false;
             android.graphics.RuntimeShader sh = (android.graphics.RuntimeShader) gpuRuntimeShader;
-            float t = dynamicWallpaper ? ((android.os.SystemClock.uptimeMillis() - animStartMs) * 0.00095f) : 1.4f;
+            float t = dynamicWallpaper ? (((android.os.SystemClock.uptimeMillis() - animStartMs) * 0.00095f) % 628.3185f) : 1.4f;
             sh.setFloatUniform("uRes", (float) w, (float) h);
             sh.setFloatUniform("uTime", t);
             sh.setFloatUniform("uDepth", drawerDepth);
@@ -1394,6 +1397,7 @@ public class LauncherView extends View {
             sh.setFloatUniform("uGlowBright", ((glowBright >> 16) & 0xFF) / 255f, ((glowBright >> 8) & 0xFF) / 255f, (glowBright & 0xFF) / 255f);
 
             wallPaint.reset();
+            wallPaint.setDither(true);
             wallPaint.setShader(sh);
             canvas.drawRect(0, 0, w, h, wallPaint);
             wallPaint.setShader(null);
@@ -1518,19 +1522,27 @@ public class LauncherView extends View {
         float dlW = textPaint.measureText(dateLine);
         canvas.drawText(dateLine, (w - dlW) / 2f + burnShiftX, clockY + dp(25), textPaint);
 
-        // 底部 PS5 风格实色方图标横排 (带平滑弹动缩放)
+        // 底部 PS5 风格实色方图标横排 (带安全区裁切、超前预取、精准滚动与横向滚动微条，放 50 个图标也稳如泰山)
         float smallSz = dp(64);
         float focusSz = smallSz + (dp(90) - smallSz) * focusScaleAnim;
         float gap = dp(14);
         float baseBottom = h - safeBottomPx - dp(44);
+        float stripLeft = safeLeftPx;
+        float stripRight = w - safeRightPx;
 
-        float totalStripW = safeLeftPx + safeRightPx + Math.max(0, items.size() - 1) * (smallSz + gap) + (items.isEmpty() ? 0 : dp(90));
+        float totalStripW = safeLeftPx + safeRightPx + dp(20)
+                + Math.max(0, items.size() - 1) * (smallSz + gap)
+                + (items.isEmpty() ? 0 : dp(90));
         maxHomeScrollX = Math.max(0f, totalStripW - w);
         if (homeScrollX > maxHomeScrollX) homeScrollX = maxHomeScrollX;
         if (homeScrollX < 0f) homeScrollX = 0f;
+        if (targetHomeScrollX > maxHomeScrollX) targetHomeScrollX = maxHomeScrollX;
 
         if (!isPreview) cardRects.clear();
-        float curX = safeLeftPx - homeScrollX;
+        canvas.save();
+        canvas.clipRect(stripLeft - dp(6), baseBottom - dp(112), stripRight + dp(6), baseBottom + dp(10));
+        float curX = stripLeft - homeScrollX;
+        float prefetchSpan = (smallSz + gap) * 2.2f;
         for (int i = 0; i < items.size(); i++) {
             boolean focused = (i == focusIndex && !isPreview);
             float sz = focused ? focusSz : smallSz;
@@ -1538,8 +1550,15 @@ public class LauncherView extends View {
             RectF r = new RectF(curX, top, curX + sz, baseBottom);
             if (!isPreview) cardRects.add(r);
             curX += sz + gap;
-            if (r.right < -dp(20) || r.left > w + dp(20)) continue;
+
             UiItem it = items.get(i);
+            // 左右各超前预取 2 格图标，放多图标快速横滑零白块
+            if (r.right >= stripLeft - prefetchSpan && r.left <= stripRight + prefetchSpan) {
+                if (!it.pkg.isEmpty() && iconCache != null && iconCache.get(it.pkg) == null) {
+                    listener.onRequestIcon(it.pkg);
+                }
+            }
+            if (r.right < stripLeft - dp(8) || r.left > stripRight + dp(8)) continue;
             drawPs5SolidSquareIcon(canvas, r, it, focused);
             // 空首页轻引导：尚未固定任何游戏时，给「+」按钮加一圈柔和脉冲提示，加完第 1 个游戏自动永久消失
             if (!isPreview && "home_add".equals(it.type) && items.size() <= 2 && !kioskLock) {
@@ -1552,15 +1571,35 @@ public class LauncherView extends View {
                 paint.setStyle(Paint.Style.FILL);
             }
         }
+        canvas.restore();
+
+        // 一级放多图标超出单屏时，底部显示精致横向滚动微条
+        if (maxHomeScrollX > dp(8) && !isPreview) {
+            float barW = Math.min(dp(140), (stripRight - stripLeft) * 0.35f);
+            float barL = (w - barW) * 0.5f;
+            float barY = baseBottom + dp(5);
+            paint.setColor(0x22FFFFFF);
+            canvas.drawRoundRect(new RectF(barL, barY, barL + barW, barY + dp(2.6f)), dp(1.3f), dp(1.3f), paint);
+            float thumbW = Math.max(dp(24), barW * ((stripRight - stripLeft) / Math.max(1f, totalStripW)));
+            float thumbL = barL + (barW - thumbW) * (homeScrollX / maxHomeScrollX);
+            paint.setColor(0x99FFFFFF);
+            canvas.drawRoundRect(new RectF(thumbL, barY, thumbL + thumbW, barY + dp(2.6f)), dp(1.3f), dp(1.3f), paint);
+        }
 
         if (!items.isEmpty() && focusIndex >= 0 && focusIndex < items.size() && focusIndex < cardRects.size()) {
             RectF fr = cardRects.get(focusIndex);
-            String fTitle = items.get(focusIndex).title;
-            textPaint.setTypeface(Typeface.DEFAULT);
-            textPaint.setTextSize(dp(14.5f));
-            textPaint.setColor(0xF5FFFFFF);
-            float titleX = Math.max(safeLeftPx, Math.min(w - safeRightPx - dp(160), fr.left));
-            canvas.drawText(fTitle, titleX, fr.top - dp(12), textPaint);
+            // 仅当焦点卡片在屏幕可见区内时绘制悬浮标题，并按真实宽度防止右边界溢出
+            if (fr.right >= stripLeft && fr.left <= stripRight) {
+                String fTitle = items.get(focusIndex).title;
+                textPaint.setTypeface(Typeface.DEFAULT);
+                textPaint.setTextSize(dp(14.5f));
+                textPaint.setColor(0xF5FFFFFF);
+                float maxTitleW = Math.min(dp(240), stripRight - stripLeft);
+                String ellip = TextUtils.ellipsize(fTitle, textPaint, maxTitleW, TextUtils.TruncateAt.END).toString();
+                float tw = I18n.measureText(ellip, textPaint);
+                float titleX = Math.max(stripLeft, Math.min(stripRight - tw, fr.left));
+                I18n.drawText(canvas, ellip, titleX, fr.top - dp(12), textPaint);
+            }
         }
 
         // 底部三段 HUD (儿童锁模式下隐藏抽屉与菜单，仅保留左下角解锁入口)
