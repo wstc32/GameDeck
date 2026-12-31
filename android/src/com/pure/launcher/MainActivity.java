@@ -82,6 +82,7 @@ public class MainActivity extends Activity implements LauncherView.Listener {
     private volatile boolean receiverRegistered = false;
     private volatile boolean batteryReceiverRegistered = false;
     private volatile boolean appsDirty = false;
+    private volatile String lastSyncedSysWpKey = "";
 
     // 启动强制先以低配保底档进门，硬件评估达标后无感自动升档
     private volatile boolean lowEndMode = true;
@@ -1448,6 +1449,12 @@ public class MainActivity extends Activity implements LauncherView.Listener {
         } else {
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
             getWindow().setBackgroundDrawable(new ColorDrawable(0xFF020714));
+            int themeIdx = 0;
+            if (rustReady) {
+                int[] hdr = RustCore.getHeader();
+                if (hdr != null && hdr.length > 3) themeIdx = hdr[3];
+            }
+            syncSystemWallpaperForGestureSeamless(mode, themeIdx);
         }
 
         // 模式 1 (本地图片壁纸)
@@ -1469,6 +1476,58 @@ public class MainActivity extends Activity implements LauncherView.Listener {
             releaseGlesWallpaper();
             releaseImageWallpaper();
         }
+    }
+
+    private void syncSystemWallpaperForGestureSeamless(final int mode, final int themeIdx) {
+        // Android 10+ 全面屏手势上滑回第三方桌面时，QuickStep 会在前 250ms 强制露出系统主屏壁纸；
+        // 将主屏系统壁纸静默同步为 GameDeck 同款主题底图（仅 FLAG_SYSTEM，绝不改锁屏），彻底消除“一闪而过的别的壁纸”！
+        if (Build.VERSION.SDK_INT < 24 || mode == 4) return;
+        final File imgFile = new File(getFilesDir(), "wp_image.jpg");
+        final long imgStamp = (mode == 1 && imgFile.isFile()) ? imgFile.lastModified() : 0L;
+        final String key = mode + ":" + themeIdx + ":" + imgStamp;
+        if (key.equals(lastSyncedSysWpKey)) return;
+
+        bgPool.execute(() -> {
+            try {
+                if (!isDefaultHomeLauncher()) return;
+                WallpaperManager wm = WallpaperManager.getInstance(MainActivity.this);
+                if (wm == null) return;
+                Bitmap bmp = null;
+                if (mode == 1 && imgFile.isFile()) {
+                    BitmapFactory.Options opts = new BitmapFactory.Options();
+                    opts.inJustDecodeBounds = true;
+                    BitmapFactory.decodeFile(imgFile.getAbsolutePath(), opts);
+                    int sample = 1;
+                    while ((opts.outWidth / sample) > 1280 || (opts.outHeight / sample) > 1280) sample *= 2;
+                    opts.inJustDecodeBounds = false;
+                    opts.inSampleSize = sample;
+                    bmp = BitmapFactory.decodeFile(imgFile.getAbsolutePath(), opts);
+                }
+                if (bmp == null) {
+                    int w = 960, h = 600;
+                    bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                    Canvas c = new Canvas(bmp);
+                    int topC, midC, botC;
+                    switch (themeIdx) {
+                        case 1: topC = 0xFF02110C; midC = 0xFF07261C; botC = 0xFF020C09; break;
+                        case 2: topC = 0xFF14040C; midC = 0xFF2B0B1B; botC = 0xFF0D0308; break;
+                        case 3: topC = 0xFF0A0D14; midC = 0xFF171E2C; botC = 0xFF07090F; break;
+                        case 4: topC = 0xFF140B02; midC = 0xFF2C1907; botC = 0xFF0D0702; break;
+                        default: topC = 0xFF020714; midC = 0xFF081B3A; botC = 0xFF020815; break;
+                    }
+                    android.graphics.Paint p = new android.graphics.Paint();
+                    p.setShader(new android.graphics.LinearGradient(
+                            0f, 0f, 0f, h,
+                            new int[]{topC, midC, botC},
+                            new float[]{0f, 0.52f, 1f},
+                            android.graphics.Shader.TileMode.CLAMP));
+                    c.drawRect(0f, 0f, w, h, p);
+                }
+                wm.setBitmap(bmp, null, true, WallpaperManager.FLAG_SYSTEM);
+                bmp.recycle();
+                lastSyncedSysWpKey = key;
+            } catch (Throwable ignored) {}
+        });
     }
 
     private void startGlesWallpaper() {
