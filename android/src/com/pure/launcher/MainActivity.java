@@ -73,12 +73,15 @@ public class MainActivity extends Activity implements LauncherView.Listener {
     private LauncherView launcherView;
     private LruCache<String, Bitmap> iconCache;
     private final Map<String, ResolveInfo> resolveMap = new HashMap<>();
+    private final Map<String, Long> pkgUpdateStampMap = new ConcurrentHashMap<>();
     private final Set<String> loadingIcons = Collections.newSetFromMap(new ConcurrentHashMap<>());
     private final ExecutorService bgPool = Executors.newFixedThreadPool(3);
     private final ExecutorService executor = bgPool;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private volatile boolean rustReady = false;
     private volatile boolean receiverRegistered = false;
+    private volatile boolean batteryReceiverRegistered = false;
+    private volatile boolean appsDirty = false;
 
     // 启动强制先以低配保底档进门，硬件评估达标后无感自动升档
     private volatile boolean lowEndMode = true;
@@ -109,9 +112,47 @@ public class MainActivity extends Activity implements LauncherView.Listener {
     private final BroadcastReceiver pkgReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            if (isForeground) reloadAppsAsync();
+            // 无论前台还是后台安装/更新/卸载 App，都立刻清该包旧图标缓存并触发同步！
+            String pkg = (intent != null && intent.getData() != null) ? intent.getData().getSchemeSpecificPart() : null;
+            if (pkg != null && !pkg.isEmpty()) {
+                if (iconCache != null) iconCache.remove(pkg);
+                loadingIcons.remove(pkg);
+                pkgUpdateStampMap.remove(pkg);
+            }
+            appsDirty = true;
+            reloadAppsAsync();
         }
     };
+
+    private final BroadcastReceiver batteryReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (intent == null) return;
+            String act = intent.getAction();
+            if (Intent.ACTION_POWER_CONNECTED.equals(act)) {
+                if (launcherView != null) launcherView.setBatteryState(-1, true);
+                bgPool.execute(MainActivity.this::updateBatteryAsync);
+            } else if (Intent.ACTION_POWER_DISCONNECTED.equals(act)) {
+                if (launcherView != null) launcherView.setBatteryState(-1, false);
+                bgPool.execute(MainActivity.this::updateBatteryAsync);
+            } else if (Intent.ACTION_BATTERY_CHANGED.equals(act)) {
+                applyBatteryIntentImmediate(intent);
+            }
+        }
+    };
+
+    private void applyBatteryIntentImmediate(Intent bi) {
+        if (bi == null || launcherView == null) return;
+        int level = bi.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1);
+        int scale = bi.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100);
+        int pct = (level >= 0 && scale > 0) ? (level * 100) / scale : -1;
+        int status = bi.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1);
+        int plugged = bi.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0);
+        boolean charging = (plugged != 0)
+                || status == android.os.BatteryManager.BATTERY_STATUS_CHARGING
+                || status == android.os.BatteryManager.BATTERY_STATUS_FULL;
+        launcherView.setBatteryState(pct, charging);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -149,7 +190,7 @@ public class MainActivity extends Activity implements LauncherView.Listener {
         // 通道 B: 并行枚举系统应用列表 (不解码任何图标，仅收集元数据)
         bgPool.execute(this::reloadAppsSync);
 
-        // 通道 C: 异步读取电量 + 延迟注册包变更广播 + 硬件档位无感升档
+        // 通道 C: 异步读取电量 + 注册包变更与实时电量/充电广播 + 硬件档位无感升档
         bgPool.execute(() -> {
             updateBatteryAsync();
             mainHandler.postDelayed(() -> {
@@ -158,15 +199,30 @@ public class MainActivity extends Activity implements LauncherView.Listener {
                     filter.addAction(Intent.ACTION_PACKAGE_ADDED);
                     filter.addAction(Intent.ACTION_PACKAGE_REMOVED);
                     filter.addAction(Intent.ACTION_PACKAGE_CHANGED);
+                    filter.addAction(Intent.ACTION_PACKAGE_REPLACED);
                     filter.addDataScheme("package");
                     if (Build.VERSION.SDK_INT >= 33) {
-                        registerReceiver(pkgReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+                        registerReceiver(pkgReceiver, filter, Context.RECEIVER_EXPORTED);
                     } else {
                         registerReceiver(pkgReceiver, filter);
                     }
                     receiverRegistered = true;
                 }
-            }, 250L);
+                if (!isFinishing() && !batteryReceiverRegistered) {
+                    IntentFilter bf = new IntentFilter();
+                    bf.addAction(Intent.ACTION_BATTERY_CHANGED);
+                    bf.addAction(Intent.ACTION_POWER_CONNECTED);
+                    bf.addAction(Intent.ACTION_POWER_DISCONNECTED);
+                    Intent sticky;
+                    if (Build.VERSION.SDK_INT >= 33) {
+                        sticky = registerReceiver(batteryReceiver, bf, Context.RECEIVER_EXPORTED);
+                    } else {
+                        sticky = registerReceiver(batteryReceiver, bf);
+                    }
+                    batteryReceiverRegistered = true;
+                    if (sticky != null) applyBatteryIntentImmediate(sticky);
+                }
+            }, 150L);
         });
 
         mainHandler.postDelayed(this::evaluateAndUpgradeHardwareTier, 500L);
@@ -206,12 +262,18 @@ public class MainActivity extends Activity implements LauncherView.Listener {
     private void updateBatteryAsync() {
         try {
             int pct = -1;
+            boolean charging = false;
             float tempC = -1f;
             Intent bi = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
             if (bi != null) {
                 int level = bi.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1);
                 int scale = bi.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100);
                 if (level >= 0 && scale > 0) pct = (level * 100) / scale;
+                int status = bi.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1);
+                int plugged = bi.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0);
+                charging = (plugged != 0)
+                        || status == android.os.BatteryManager.BATTERY_STATUS_CHARGING
+                        || status == android.os.BatteryManager.BATTERY_STATUS_FULL;
                 int t10 = bi.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, -1);
                 if (t10 > 0) tempC = t10 / 10f;
             }
@@ -245,11 +307,12 @@ public class MainActivity extends Activity implements LauncherView.Listener {
             }
 
             final int fPct = pct;
+            final boolean fCharging = charging;
             final String hw = tempStr + ramStr;
             final int fVol = volPct;
             mainHandler.post(() -> {
                 if (launcherView != null) {
-                    if (fPct >= 0) launcherView.setBatteryPercent(fPct);
+                    launcherView.setBatteryState(fPct, fCharging);
                     launcherView.setHwStats(hw, windowBrightnessPct, fVol);
                 }
             });
@@ -344,6 +407,10 @@ public class MainActivity extends Activity implements LauncherView.Listener {
         if (rustReady) {
             refreshUi();
             syncWallpaperRuntime();
+            // 每次回到桌面异步静默核对一次已装应用与更新时间戳，彻底杜绝后台新装 App 不显示或更新后图标不同步！
+            appsDirty = false;
+            reloadAppsAsync();
+            bgPool.execute(this::updateBatteryAsync);
         }
         if (launcherView != null) launcherView.setAnimationActive(true);
         mainHandler.removeCallbacks(clockTicker);
@@ -462,6 +529,10 @@ public class MainActivity extends Activity implements LauncherView.Listener {
             try { unregisterReceiver(pkgReceiver); } catch (Exception ignored) {}
             receiverRegistered = false;
         }
+        if (batteryReceiverRegistered) {
+            try { unregisterReceiver(batteryReceiver); } catch (Exception ignored) {}
+            batteryReceiverRegistered = false;
+        }
         executor.shutdownNow();
     }
 
@@ -497,15 +568,28 @@ public class MainActivity extends Activity implements LauncherView.Listener {
             StringBuilder flat = new StringBuilder(resolved.size() * 48);
             String selfPkg = getPackageName();
             Map<String, ResolveInfo> newMap = new HashMap<>();
+            boolean anyIconInvalidated = false;
             for (ResolveInfo ri : resolved) {
                 try {
                     String pkg = ri.activityInfo.packageName;
                     if (selfPkg.equals(pkg)) continue;
                     newMap.put(pkg, ri);
 
+                    ApplicationInfo ai = ri.activityInfo.applicationInfo;
+                    // 检测 APK 源路径与修改时间戳：App 后台更新换图标后自动清掉旧图标缓存！
+                    long stamp = 0L;
+                    if (ai != null && ai.sourceDir != null) {
+                        stamp = new File(ai.sourceDir).lastModified() ^ (long) ai.sourceDir.hashCode();
+                    }
+                    Long prevStamp = pkgUpdateStampMap.put(pkg, stamp);
+                    if (prevStamp != null && prevStamp.longValue() != stamp) {
+                        if (iconCache != null) iconCache.remove(pkg);
+                        loadingIcons.remove(pkg);
+                        anyIconInvalidated = true;
+                    }
+
                     CharSequence lbl = ri.loadLabel(pm);
                     String label = lbl != null ? lbl.toString().replace('\u001f', ' ').replace('\u001e', ' ') : pkg;
-                    ApplicationInfo ai = ri.activityInfo.applicationInfo;
                     boolean isSystem = (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
                     boolean isGame = false;
                     if (Build.VERSION.SDK_INT >= 21) isGame = (ai.flags & ApplicationInfo.FLAG_IS_GAME) != 0;
@@ -527,8 +611,12 @@ public class MainActivity extends Activity implements LauncherView.Listener {
             }
             if (rustReady) {
                 RustCore.syncAppsFlat(flat.toString());
+                final boolean needIconNotify = anyIconInvalidated;
                 mainHandler.post(() -> {
-                    if (!isFinishing()) refreshUi();
+                    if (!isFinishing()) {
+                        refreshUi();
+                        if (needIconNotify && launcherView != null) launcherView.notifyIconLoaded();
+                    }
                 });
             }
     }

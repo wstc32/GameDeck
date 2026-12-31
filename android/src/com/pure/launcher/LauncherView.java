@@ -447,12 +447,23 @@ public class LauncherView extends View {
     private static final int[] DEADZONE_VALS = {25, 40, 55, 70};
 
     private int cachedBattery = 100;
+    private boolean cachedCharging = false;
 
     public void setBatteryPercent(int pct) {
+        setBatteryState(pct, cachedCharging);
+    }
+
+    public void setBatteryState(int pct, boolean charging) {
+        boolean changed = false;
         if (pct >= 0 && pct <= 100 && pct != cachedBattery) {
             cachedBattery = pct;
-            invalidate();
+            changed = true;
         }
+        if (charging != cachedCharging) {
+            cachedCharging = charging;
+            changed = true;
+        }
+        if (changed) invalidate();
     }
 
     public void setHwStats(String text, int bright, int vol) {
@@ -1495,6 +1506,7 @@ public class LauncherView extends View {
         String batTxt = bat + "%";
         float bw = textPaint.measureText(batTxt);
         float rx = w - safeRightPx;
+        textPaint.setColor(cachedCharging ? 0xFF6EE7B7 : 0xD8FFFFFF);
         canvas.drawText(batTxt, rx - bw, y, textPaint);
 
         float bRight = rx - bw - dp(6);
@@ -1503,15 +1515,31 @@ public class LauncherView extends View {
         float bBot = y + dp(1);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(dp(1.2f));
-        paint.setColor(0xCCFFFFFF);
+        paint.setColor(cachedCharging ? 0xFF6EE7B7 : 0xCCFFFFFF);
         tmpRect.set(bLeft, bTop, bRight - dp(2), bBot);
         canvas.drawRoundRect(tmpRect, dp(2), dp(2), paint);
         paint.setStyle(Paint.Style.FILL);
         float fillW = (tmpRect.width() - dp(3)) * (bat / 100f);
-        paint.setColor(bat <= 20 ? 0xFFEF4444 : 0xCCFFFFFF);
+        paint.setColor(cachedCharging ? 0xFF34D399 : (bat <= 20 ? 0xFFEF4444 : 0xCCFFFFFF));
         canvas.drawRect(bLeft + dp(1.5f), bTop + dp(1.5f), bLeft + dp(1.5f) + fillW, bBot - dp(1.5f), paint);
-        paint.setColor(0xCCFFFFFF);
+        paint.setColor(cachedCharging ? 0xFF6EE7B7 : 0xCCFFFFFF);
         canvas.drawRect(bRight - dp(2), bTop + dp(2.5f), bRight, bBot - dp(2.5f), paint);
+
+        // 充电实时闪电图标 (插拔电源毫秒级响应)
+        if (cachedCharging) {
+            float bx = bLeft - dp(6.5f);
+            float by = (bTop + bBot) * 0.5f;
+            Path bolt = new Path();
+            bolt.moveTo(bx + dp(1.2f), by - dp(4.8f));
+            bolt.lineTo(bx - dp(2.4f), by + dp(0.4f));
+            bolt.lineTo(bx + dp(0.2f), by + dp(0.4f));
+            bolt.lineTo(bx - dp(1.2f), by + dp(4.8f));
+            bolt.lineTo(bx + dp(2.5f), by - dp(0.5f));
+            bolt.lineTo(bx - dp(0.1f), by - dp(0.5f));
+            bolt.close();
+            paint.setColor(0xFF34D399);
+            canvas.drawPath(bolt, paint);
+        }
     }
 
     // ==================== 1. 首页 ====================
