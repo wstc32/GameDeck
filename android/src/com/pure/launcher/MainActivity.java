@@ -165,7 +165,7 @@ public class MainActivity extends Activity implements LauncherView.Listener {
         }
         // Stage 0 (主线程零阻塞、零 I/O、零 JNI、零 IPC): 直接秒出首帧！
         hideSystemUi();
-        checkCrashSafeMode();
+        checkCrashSafeMode(savedInstanceState);
 
         lowEndMode = true;
         rebuildIconCache();
@@ -240,29 +240,55 @@ public class MainActivity extends Activity implements LauncherView.Listener {
         }, 6000L);
     }
 
-    /** 连崩熔断安全模式：5 秒内连续异常重启 >= 2 次，自动切入纯色极简安全模式防止变砖死循环 */
-    private void checkCrashSafeMode() {
+    /** 连崩熔断安全模式：仅在真实未捕获崩溃（非系统配置重建/正常重启）5 秒内连崩 >= 2 次时才进入纯色安全模式 */
+    private void checkCrashSafeMode(Bundle savedInstanceState) {
         try {
-            android.content.SharedPreferences sp = getSharedPreferences("gd_guard", MODE_PRIVATE);
-            long now = System.currentTimeMillis();
-            long last = sp.getLong("last_boot_ms", 0L);
-            int streak = sp.getInt("crash_streak", 0);
-            if (last > 0L && (now - last) < 5000L) {
-                streak++;
-            } else {
-                streak = 0;
+            final android.content.SharedPreferences sp = getSharedPreferences("gd_guard", MODE_PRIVATE);
+            // 注册未捕获异常记录器，仅记录真正崩溃的时间戳
+            final Thread.UncaughtExceptionHandler prevHandler = Thread.getDefaultUncaughtExceptionHandler();
+            if (!(prevHandler instanceof CrashGuardHandler)) {
+                Thread.setDefaultUncaughtExceptionHandler(new CrashGuardHandler(this, prevHandler));
             }
-            sp.edit().putLong("last_boot_ms", now).putInt("crash_streak", streak).apply();
-            if (streak >= 2) {
+            if (savedInstanceState != null) {
+                // 系统配置变更重建（如壁纸取色/分屏/旋转）不是崩溃，直接放行
+                return;
+            }
+            long now = System.currentTimeMillis();
+            long lastCrash = sp.getLong("last_crash_ms", 0L);
+            int streak = sp.getInt("crash_streak", 0);
+            if (lastCrash > 0L && (now - lastCrash) < 8000L && streak >= 2) {
                 safeBootMode = true;
+                sp.edit().putInt("crash_streak", 0).putLong("last_crash_ms", 0L).apply();
                 bgPool.execute(() -> {
                     RustCore.setWallpaperMode(0);
                     RustCore.setOption(5, 0);
                     RustCore.setOption(2, 0);
                 });
                 mainHandler.post(() -> Toast.makeText(this, "检测到异常重启，已自动进入纯色安全模式", Toast.LENGTH_LONG).show());
+            } else if (lastCrash > 0L && (now - lastCrash) >= 8000L) {
+                sp.edit().putInt("crash_streak", 0).putLong("last_crash_ms", 0L).apply();
             }
         } catch (Exception ignored) {}
+    }
+
+    private static final class CrashGuardHandler implements Thread.UncaughtExceptionHandler {
+        private final Context appCtx;
+        private final Thread.UncaughtExceptionHandler prev;
+        CrashGuardHandler(Context ctx, Thread.UncaughtExceptionHandler prev) {
+            this.appCtx = ctx.getApplicationContext();
+            this.prev = prev;
+        }
+        @Override
+        public void uncaughtException(Thread t, Throwable e) {
+            try {
+                android.content.SharedPreferences sp = appCtx.getSharedPreferences("gd_guard", MODE_PRIVATE);
+                long now = System.currentTimeMillis();
+                long last = sp.getLong("last_crash_ms", 0L);
+                int streak = (last > 0L && (now - last) < 8000L) ? (sp.getInt("crash_streak", 0) + 1) : 1;
+                sp.edit().putLong("last_crash_ms", now).putInt("crash_streak", streak).commit();
+            } catch (Throwable ignored) {}
+            if (prev != null) prev.uncaughtException(t, e);
+        }
     }
 
     private void updateBatteryAsync() {
@@ -1486,6 +1512,14 @@ public class MainActivity extends Activity implements LauncherView.Listener {
         final long imgStamp = (mode == 1 && imgFile.isFile()) ? imgFile.lastModified() : 0L;
         final String key = mode + ":" + themeIdx + ":" + imgStamp;
         if (key.equals(lastSyncedSysWpKey)) return;
+        android.content.SharedPreferences sp = getSharedPreferences("gd_guard", MODE_PRIVATE);
+        if (key.equals(sp.getString("synced_sys_wp_key", ""))) {
+            lastSyncedSysWpKey = key;
+            return;
+        }
+        // 先落盘标记再异步写入，彻底防止 Material You 壁纸取色触发配置变更后反复写入死循环！
+        lastSyncedSysWpKey = key;
+        sp.edit().putString("synced_sys_wp_key", key).apply();
 
         bgPool.execute(() -> {
             try {
