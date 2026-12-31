@@ -157,6 +157,11 @@ public class MainActivity extends Activity implements LauncherView.Listener {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Android 14+ 彻底禁用切回桌面时的系统二次弹出动画，配合 resumeWhilePausing 实现无割裂瞬回桌面
+        if (Build.VERSION.SDK_INT >= 34) {
+            overrideActivityTransition(Activity.OVERRIDE_TRANSITION_OPEN, 0, 0);
+            overrideActivityTransition(Activity.OVERRIDE_TRANSITION_CLOSE, 0, 0);
+        }
         // Stage 0 (主线程零阻塞、零 I/O、零 JNI、零 IPC): 直接秒出首帧！
         hideSystemUi();
         checkCrashSafeMode();
@@ -397,6 +402,26 @@ public class MainActivity extends Activity implements LauncherView.Listener {
     }
 
     @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        overridePendingTransition(0, 0);
+        hideSystemUi();
+        if (launcherView != null) {
+            launcherView.closeSidebar();
+            launcherView.closeMenu();
+            launcherView.closeShortcutPicker();
+        }
+        if (rustReady && intent != null && intent.hasCategory(Intent.CATEGORY_HOME)) {
+            int[] hdr = RustCore.getHeader();
+            if (hdr != null && hdr.length > 0 && hdr[0] != 0) {
+                RustCore.switchTab(0);
+            }
+            refreshUi();
+        }
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         isForeground = true;
@@ -460,15 +485,16 @@ public class MainActivity extends Activity implements LauncherView.Listener {
         if (launcherView != null) launcherView.setAnimationActive(false);
         releaseVideoWallpaper();
         releaseGlesWallpaper();
-        releaseImageWallpaper();
         mainHandler.removeCallbacks(clockTicker);
-        purgeMemoryForGame();
+        // 仅在系统显式触发 onTrimMemory / onLowMemory 时回收图标缓存与图片壁纸，
+        // 避免每次切后台都暴力 GC 与清空图标导致上滑回桌面瞬间闪空白！
     }
 
     @Override
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
-        if (level >= TRIM_MEMORY_UI_HIDDEN || level >= TRIM_MEMORY_RUNNING_LOW) {
+        if (level >= TRIM_MEMORY_RUNNING_LOW) {
+            releaseImageWallpaper();
             purgeMemoryForGame();
         }
     }
